@@ -1,0 +1,26 @@
+# FES port metadata (ADR 0011). Read by the FES farm at the commit pinned in
+# fes-system/fes config/cores.toml.
+version = 1
+core_id = "mister.n64"
+project = "N64"
+system = "n64"
+family_id = "n64"
+label = "Nintendo 64"
+description = "Nintendo 64 with analog sticks, four players and battery saves (MiSTer port). Needs a user-supplied boot ROM."
+core_class = "console"
+standing = "experimental"
+upstream_repo = "https://github.com/MiSTer-devel/N64_MiSTer"
+mirror_branch = "main"  # upstream N64_MiSTer has no master branch
+credits = ["Robert Peip (FPGAzumSpass), the original N64 core", "Sorgelig and the MiSTer-devel contributors"]
+interfaces = [{ id = "fes.mister-shell", major = 1, minor = 7 }]  # DDRAM (RDRAM), pll2 (video clock), two SDRAM chips
+
+[media_profile]
+extensions = [".z64", ".n64", ".v64"]
+requires_media = true
+supports_saves = true
+
+[presentation]
+family_label = "Nintendo 64"
+
+[licence]
+default = "GPL-3.0-or-later"  # files without a header: the root LICENSE is the GPL v3 text

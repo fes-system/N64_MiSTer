@@ -2,7 +2,6 @@ library IEEE;
 use IEEE.std_logic_1164.all;  
 use IEEE.numeric_std.all; 
 
-library mem;
 
 entity RDRAMRegs is
    port 
@@ -36,7 +35,7 @@ begin
 
    wren_a <= '1' when (bus_write = '1' and bus_addr(9 downto 0) <= 16#24#) else '0';
 
-   iREGRAM: entity mem.dpram
+   iREGRAM: entity work.dpram
    generic map 
    ( 
       addr_width  => 6,

@@ -2,7 +2,6 @@ library IEEE;
 use IEEE.std_logic_1164.all;  
 use IEEE.numeric_std.all; 
 
-library MEM;
 use work.pexport.all;
 use work.pDDR3.all;
 use work.pSDRAM.all;
@@ -10,7 +9,8 @@ use work.pSDRAM.all;
 entity n64top is
    generic
    (
-      use2Xclock              : std_logic;
+      -- FES: an integer, because Quartus Pro elaborates a Verilog value as 'X' in a std_logic generic
+      use2XclockInt           : integer range 0 to 1 := 1;
       is_simu                 : std_logic := '0'
    ); 
    port  
@@ -87,6 +87,12 @@ entity n64top is
    
       -- ROM+SRAM+FLASH 
       cartAvailable           : in  std_logic;
+      -- FES: file loader into DDR (see DDR3Mux)
+      loader_req              : in  std_logic := '0';
+      loader_ack              : out std_logic;
+      loader_addr             : in  std_logic_vector(24 downto 0) := (others => '0');
+      loader_data             : in  std_logic_vector(63 downto 0) := (others => '0');
+      loader_be               : in  std_logic_vector(7 downto 0) := (others => '0');
       romcopy_start           : in  std_logic;
       romcopy_size            : in  unsigned(26 downto 0);
       ddDiskAvailable         : in  std_logic;
@@ -219,6 +225,13 @@ architecture arch of n64top is
    
    signal clk1xToggle            : std_logic := '0';
    signal clk1xToggle2X          : std_logic := '0';
+   function to_sl(value : integer) return std_logic is
+   begin
+      if (value = 1) then return '1'; end if;
+      return '0';
+   end function;
+   constant use2Xclock           : std_logic := to_sl(use2XclockInt); -- FES
+   
    signal clk2xIndex             : std_logic := '0';
    
    signal second_ena             : std_logic;
@@ -1447,7 +1460,13 @@ begin
       PIfifo_empty     => PIfifo_empty,
       
       VIFBfifo_Din     => VIFBfifo_Din,
-      VIFBfifo_Wr      => VIFBfifo_Wr
+      VIFBfifo_Wr      => VIFBfifo_Wr,
+      
+      loader_req       => loader_req,
+      loader_ack       => loader_ack,
+      loader_addr      => loader_addr,
+      loader_data      => loader_data,
+      loader_be        => loader_be
    );
    
    sdramMux_writeMask(SDRAMMUX_VI) <= (others => '0');

@@ -2,7 +2,6 @@ library IEEE;
 use IEEE.std_logic_1164.all;  
 use IEEE.numeric_std.all; 
 
-library mem;
 use work.pVI.all;
 
 entity VI_videoout is
@@ -161,6 +160,8 @@ architecture arch of VI_videoout is
    signal FetchLineCount      : unsigned(9 downto 0);
    
    signal fetchAddr           : unsigned(9 downto 0);
+   signal overlay_x           : integer range 0 to 2047; -- FES: ranged as VI_overlay's ports, for GHDL
+   signal overlay_y           : integer range 0 to 1023;
    signal fetchAddr9          : unsigned(9 downto 0);
    type tfetchDataArray is array(0 to 2) of std_logic_vector(31 downto 0);
    signal fetchDataArray      : tfetchDataArray;
@@ -352,7 +353,7 @@ begin
    glinerams: for i in 0 to 2 generate
       signal addr9_corrected : unsigned(9 downto 0);
    begin
-      ilineram: entity mem.dpram_dif
+      ilineram: entity work.dpram_dif
       generic map 
       ( 
          addr_width_a  => 9,
@@ -376,7 +377,7 @@ begin
       
       addr9_corrected <= fetchAddr9 + addr9_offset(i);
       
-      ilineram9: entity mem.dpram_dif
+      ilineram9: entity work.dpram_dif
       generic map 
       ( 
          addr_width_a  => 6,
@@ -493,7 +494,7 @@ begin
    filterram_addr_A <= filter_y_out(0) & std_logic_vector(filter_x_out);
    filterram_di_A   <= std_logic_vector(filter_color.r) & std_logic_vector(filter_color.g) & std_logic_vector(filter_color.b);
 
-   ifilterRAM: entity mem.dpram
+   ifilterRAM: entity work.dpram
    generic map 
    ( 
       addr_width  => 11,
@@ -561,7 +562,7 @@ begin
    outram_addr_A <= out_y(0) & std_logic_vector(out_x);
    outram_di_A   <= std_logic_vector(out_color);
 
-   ioutRAM: entity mem.dpram
+   ioutRAM: entity work.dpram
    generic map 
    ( 
       addr_width  => 11,
@@ -613,6 +614,9 @@ begin
    );  
    
    -- texts
+   overlay_x <= to_integer(overlay_xpos);
+   overlay_y <= to_integer(overlay_ypos);
+   
    fpstext( 7 downto 0) <= resize(fpscountBCD(3 downto 0), 8) + 16#30#;
    fpstext(15 downto 8) <= resize(fpscountBCD(7 downto 4), 8) + 16#30#;
    
@@ -622,8 +626,8 @@ begin
       clk                    => clkvid,
       ce                     => videoout_out.ce,
       ena                    => fpscountOn,                    
-      i_pixel_out_x          => to_integer(overlay_xpos),
-      i_pixel_out_y          => to_integer(overlay_ypos),
+      i_pixel_out_x          => overlay_x,
+      i_pixel_out_y          => overlay_y,
       o_pixel_out_data       => overlay_fps_data,
       o_pixel_out_ena        => overlay_fps_ena,
       textstring             => fpstext
@@ -643,8 +647,8 @@ begin
       clk                    => clkvid,
       ce                     => videoout_out.ce,
       ena                    => errorEna,                    
-      i_pixel_out_x          => to_integer(overlay_xpos),
-      i_pixel_out_y          => to_integer(overlay_ypos),
+      i_pixel_out_x          => overlay_x,
+      i_pixel_out_y          => overlay_y,
       o_pixel_out_data       => overlay_error_data,
       o_pixel_out_ena        => overlay_error_ena,
       textstring             => x"45" & errortext

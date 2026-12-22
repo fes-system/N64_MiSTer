@@ -2,7 +2,6 @@ library IEEE;
 use IEEE.std_logic_1164.all;  
 use IEEE.numeric_std.all;    
 
-library mem;
 
 use work.pexport.all;
 
@@ -1151,7 +1150,7 @@ begin
                        std_logic_vector(COP0_0_INDEX_tlbEntry(4 downto 0)) when (TLBWI = '1') else
                        std_logic_vector(COP0_1_RANDOM(4 downto 0));
    
-   iTLBMEM : entity mem.RamMLAB
+   iTLBMEM : entity work.RamMLAB
 	GENERIC MAP 
    (
       width      => 101,

@@ -3,7 +3,6 @@ use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all;   
 use ieee.math_real.all;  
 
-library mem;
 use work.pFunctions.all;
 
 entity cpu_instrcache is
@@ -89,7 +88,7 @@ begin
    read_hit <= read_hit2 when (read_select = '1') else read_hit1;
 
    ------------------ tags
-   itagram1 : entity mem.RamMLAB
+   itagram1 : entity work.RamMLAB
    generic map
    (
       width      => 21, -- 20 bits(31..12) of address + 1 bit valid
@@ -108,7 +107,7 @@ begin
    tag_address_b1 <= std_logic_vector(read_addr1(13 downto 5));
    read_hit1      <= '1' when (unsigned(tag_q_b1(19 downto 0)) = read_addrCompare1(31 downto 12) and tag_q_b1(20) = '1') else '0';
    
-   itagram2 : entity mem.RamMLAB
+   itagram2 : entity work.RamMLAB
    generic map
    (
       width      => 21, -- 20 bits(31..12) of address + 1 bit valid

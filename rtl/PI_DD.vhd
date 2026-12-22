@@ -2,7 +2,6 @@ library IEEE;
 use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all;
 
-library mem;
 use work.pFunctions.all;
 
 entity PI_DD is
@@ -947,7 +946,7 @@ begin
    end process;
 
    sector0: entity work.dpram
-   generic map(addr_width => 5, data_width => 16)
+   generic map(addr_width => 5, data_width => 16, mode => "tdp_a") -- FES
    port map(
       clock_a => clk1x, address_a => sector_addr_a, data_a => sector_data_a0,
       wren_a => sector_wren_a, q_a => sector_data_out_a0,
@@ -956,7 +955,7 @@ begin
    );
 
    sector1: entity work.dpram
-   generic map(addr_width => 5, data_width => 16)
+   generic map(addr_width => 5, data_width => 16, mode => "tdp_a") -- FES
    port map(
       clock_a => clk1x, address_a => sector_addr_a, data_a => sector_data_a1,
       wren_a => sector_wren_a, q_a => sector_data_out_a1,
@@ -965,7 +964,7 @@ begin
    );
 
    sector2: entity work.dpram
-   generic map(addr_width => 5, data_width => 16)
+   generic map(addr_width => 5, data_width => 16, mode => "tdp_a") -- FES
    port map(
       clock_a => clk1x, address_a => sector_addr_a, data_a => sector_data_a2,
       wren_a => sector_wren_a, q_a => sector_data_out_a2,
@@ -974,7 +973,7 @@ begin
    );
 
    sector3: entity work.dpram
-   generic map(addr_width => 5, data_width => 16)
+   generic map(addr_width => 5, data_width => 16, mode => "tdp_a") -- FES
    port map(
       clock_a => clk1x, address_a => sector_addr_a, data_a => sector_data_a3,
       wren_a => sector_wren_a, q_a => sector_data_out_a3,

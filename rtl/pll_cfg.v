@@ -13,7 +13,7 @@
 // original file was altera_pll_reconfig_core.v 
 // not needed functionality was cut out to reduce ressource consumption
 
-module pll_cfg_small
+module pll_cfg
 #(
     parameter 	reconf_width       	= 64,
     parameter 	device_family       	= "Cyclone V"

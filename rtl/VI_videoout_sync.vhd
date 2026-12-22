@@ -3,7 +3,6 @@ use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all; 
 use STD.textio.all;
 
-library mem;
 use work.pVI.all;
 use work.pFunctions.all;
 

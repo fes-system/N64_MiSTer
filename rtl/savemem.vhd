@@ -298,7 +298,8 @@ begin
       addr_width_a  => 7,
       data_width_a  => 32,
       addr_width_b  => 8,
-      data_width_b  => 16
+      data_width_b  => 16,
+      mode          => "tdp_a" -- FES
    )
    port map
    (

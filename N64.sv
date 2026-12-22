@@ -19,160 +19,42 @@
 
 module emu
 (
-	//Master input clock
-	input         CLK_50M,
-
-	//Async reset from top-level module.
-	//Can be used as initial reset.
-	input         RESET,
-
-	//Must be passed to hps_io module
-	inout  [48:0] HPS_BUS,
-
-	//Base video clock. Usually equals to CLK_SYS.
-	output        CLK_VIDEO,
-
-	//Multiple resolutions are supported using different CE_PIXEL rates.
-	//Must be based on CLK_VIDEO
-	output        CE_PIXEL,
-
-	//Video aspect ratio for HDMI. Most retro systems have ratio 4:3.
-	//if VIDEO_ARX[12] or VIDEO_ARY[12] is set then [11:0] contains scaled size instead of aspect ratio.
-	output [12:0] VIDEO_ARX,
-	output [12:0] VIDEO_ARY,
-
-	output  [7:0] VGA_R,
-	output  [7:0] VGA_G,
-	output  [7:0] VGA_B,
-	output        VGA_HS,
-	output        VGA_VS,
-	output        VGA_DE,    // = ~(VBlank | HBlank)
-	output        VGA_F1,
-	output [1:0]  VGA_SL,
-	output        VGA_SCALER, // Force VGA scaler
-	output        VGA_DISABLE, // analog out is off
-
-	input  [11:0] HDMI_WIDTH,
-	input  [11:0] HDMI_HEIGHT,
-   output         HDMI_FREEZE,
-   output         HDMI_BLACKOUT,
-   output         HDMI_BOB_DEINT,
-
-`ifdef MISTER_FB
-	// Use framebuffer in DDRAM
-	// FB_FORMAT:
-	//    [2:0] : 011=8bpp(palette) 100=16bpp 101=24bpp 110=32bpp
-	//    [3]   : 0=16bits 565 1=16bits 1555
-	//    [4]   : 0=RGB  1=BGR (for 16/24/32 modes)
-	//
-	// FB_STRIDE either 0 (rounded to 256 bytes) or multiple of pixel size (in bytes)
-	output        FB_EN,
-	output  [4:0] FB_FORMAT,
-	output [11:0] FB_WIDTH,
-	output [11:0] FB_HEIGHT,
-	output [31:0] FB_BASE,
-	output [13:0] FB_STRIDE,
-	input         FB_VBL,
-	input         FB_LL,
-	output        FB_FORCE_BLANK,
-
-`ifdef MISTER_FB_PALETTE
-	// Palette control for 8bit modes.
-	// Ignored for other video modes.
-	output        FB_PAL_CLK,
-	output  [7:0] FB_PAL_ADDR,
-	output [23:0] FB_PAL_DOUT,
-	input  [23:0] FB_PAL_DIN,
-	output        FB_PAL_WR,
-`endif
-`endif
-
-	output        LED_USER,  // 1 - ON, 0 - OFF.
-
-	// b[1]: 0 - LED status is system status OR'd with b[0]
-	//       1 - LED status is controled solely by b[0]
-	// hint: supply 2'b00 to let the system control the LED.
-	output  [1:0] LED_POWER,
-	output  [1:0] LED_DISK,
-
-	// I/O board button press simulation (active high)
-	// b[1]: user button
-	// b[0]: osd button
-	output  [1:0] BUTTONS,
-
-	input         CLK_AUDIO, // 24.576 MHz
-	output [15:0] AUDIO_L,
-	output [15:0] AUDIO_R,
-	output        AUDIO_S,   // 1 - signed audio samples, 0 - unsigned
-	output  [1:0] AUDIO_MIX, // 0 - no mix, 1 - 25%, 2 - 50%, 3 - 100% (mono)
-
-	//ADC
-	inout   [3:0] ADC_BUS,
-
-	//SD-SPI
-	output        SD_SCK,
-	output        SD_MOSI,
-	input         SD_MISO,
-	output        SD_CS,
-	input         SD_CD,
-
-	//High latency DDR3 RAM interface
-	//Use for non-critical time purposes
-	output        DDRAM_CLK,
-	input         DDRAM_BUSY,
-	output  [7:0] DDRAM_BURSTCNT,
-	output [28:0] DDRAM_ADDR,
-	input  [63:0] DDRAM_DOUT,
-	input         DDRAM_DOUT_READY,
-	output        DDRAM_RD,
-	output [63:0] DDRAM_DIN,
-	output  [7:0] DDRAM_BE,
-	output        DDRAM_WE,
-
-	//SDRAM interface with lower latency
-	output        SDRAM_CLK,
-	output        SDRAM_CKE,
-	output [12:0] SDRAM_A,
-	output  [1:0] SDRAM_BA,
-	inout  [15:0] SDRAM_DQ,
-	output        SDRAM_DQML,
-	output        SDRAM_DQMH,
-	output        SDRAM_nCS,
-	output        SDRAM_nCAS,
-	output        SDRAM_nRAS,
-	output        SDRAM_nWE,
-
-`ifdef MISTER_DUAL_SDRAM
-	//Secondary SDRAM
-	//Set all output SDRAM_* signals to Z ASAP if SDRAM2_EN is 0
-	input         SDRAM2_EN,
-	output        SDRAM2_CLK,
-	output [12:0] SDRAM2_A,
-	output  [1:0] SDRAM2_BA,
-	inout  [15:0] SDRAM2_DQ,
-	output        SDRAM2_nCS,
-	output        SDRAM2_nCAS,
-	output        SDRAM2_nRAS,
-	output        SDRAM2_nWE,
-`endif
-
-	input         UART_CTS,
-	output        UART_RTS,
-	input         UART_RXD,
-	output        UART_TXD,
-	output        UART_DTR,
-	input         UART_DSR,
-
-	// Open-drain User port.
-	// 0 - D+/RX
-	// 1 - D-/TX
-	// 2..6 - USR2..USR6
-	// Set USER_OUT to 1 to read from USER_IN.
-	input   [6:0] USER_IN,
-	output  [6:0] USER_OUT,
-
-	input         OSD_STATUS
+	`include "sys/emu_ports.vh" // FES: the shell's port list, in place of upstream's copy of it
 );
+
+// FES: Quartus Pro keeps the implicit net of a name used before its declaration
+// and drops the later declaration's connection (Warning 16746), so every name
+// the module uses before upstream declares it is declared here first.
+wire [63:0] reconfig_to_pll;
+wire [63:0] reconfig_from_pll;
+wire  [1:0] buttons;
+wire [127:0] status;
+wire  [1:0] region;
+wire        bk_pending;
+wire  [1:0] ss_slot;
+reg         cartN64_download;
+reg         cartGB_download;
+reg         cartDD_download;
+reg         cartDDIpl_download;
+reg         cartDDIplData_download;
+reg         osd_btn = 0;
+reg         OSD_STATUS_1 = 0;
+reg         use_img;
+wire        HBlank, VBlank, Interlaced;
+wire        video_ce;
+wire        snac;
+wire        dataOut;
+reg         dataIn; // FES: assigned procedurally
+wire        command_start;
+wire  [1:0] command_padindex;
+wire  [5:0] command_sendCnt;
+wire  [5:0] command_receiveCnt;
+wire        toPad_ena;
+wire  [7:0] toPad_data;
+wire        toPad_ready;
+wire        toPIF_timeout;
+wire        toPIF_ena;
+wire  [7:0] toPIF_data;
 
 assign HDMI_FREEZE = 0;
 assign HDMI_BLACKOUT = 0;
@@ -191,15 +73,8 @@ assign ADC_BUS  = 'Z;
 
 assign {UART_RTS, UART_TXD, UART_DTR} = 0;
 assign {SD_SCK, SD_MOSI, SD_CS} = 'Z;
-assign {SDRAM_DQ, SDRAM_A, SDRAM_BA, SDRAM_CLK, SDRAM_CKE, SDRAM_DQML, SDRAM_DQMH, SDRAM_nWE, SDRAM_nCAS, SDRAM_nRAS, SDRAM_nCS} = 'Z;
 
-assign FB_BASE    = video_FB_base;
-assign FB_EN      = video_FB_en;
-assign FB_FORMAT  = 5'b00110;
-assign FB_WIDTH   = {2'd0, video_FB_sizeX};
-assign FB_HEIGHT  = {2'd0, video_FB_sizeY};
-assign FB_STRIDE  = 14'd4096;
-assign FB_FORCE_BLANK = 0;
+// FES: no MiSTer framebuffer (and so no Clean HDMI option): FES shows the core's own picture.
 
 ///////////////////////  CLOCK/RESET  ///////////////////////////////////
 
@@ -207,6 +82,7 @@ wire clk_1x;
 wire clk_93;
 wire clk_2x;
 wire clk_vid;
+wire clk_ram; // FES
 wire pll_locked;
 
 pll pll
@@ -216,7 +92,7 @@ pll pll
 	.outclk_0(clk_1x),
 	.outclk_1(clk_93),
 	.outclk_2(clk_2x),
-	.outclk_3(SDRAM_CLK),
+	.outclk_3(clk_ram), // FES: forwarded by the sdram module
    .locked(pll_locked)
 );
 
@@ -229,15 +105,13 @@ pll2 pll2
 	.reconfig_from_pll(reconfig_from_pll)
 );
 
-wire [63:0] reconfig_to_pll;
-wire [63:0] reconfig_from_pll;
-
 wire        cfg_waitrequest;
 reg         cfg_write;
 reg   [5:0] cfg_address;
 reg  [31:0] cfg_data;
 
-pll_cfg_small pll_cfg_small
+// FES: named as the shell expects; upstream's pll_cfg_small.
+pll_cfg pll_cfg
 (
 	.mgmt_clk(CLK_50M),
 	.mgmt_reset(0),
@@ -253,19 +127,19 @@ localparam [31:0] VCLK_DSM_NTSC = 32'd3275888692; // 48.6818181818 MHz
 localparam [31:0] VCLK_DSM_PAL  = 32'd4029432661; // 49.6565300000 MHz
 localparam [31:0] VCLK_DSM_MPAL = 32'd3234530860; // 48.6283216783 MHz
 
+// FES: module level, as Quartus Pro applies a block variable's initial value on every clock.
+reg [1:0] regiond = 0, regiond2 = 0;
+reg [2:0] cfg_state = 0;
 always @(posedge CLK_50M) begin : cfg_block
-	reg [1:0] regiond = 0, regiond2 = 0;
-	reg [2:0] state = 0;
-
 	regiond  <= region;
 	regiond2 <= regiond;
 
 	cfg_write <= 0;
-	if(regiond2 != regiond) state <= 1;
+	if(regiond2 != regiond) cfg_state <= 1;
 
 	if(!cfg_waitrequest) begin
-		if(state) state<=state+1'd1;
-		case(state)
+		if(cfg_state) cfg_state<=cfg_state+1'd1;
+		case(cfg_state)
 			1: begin
 					cfg_address <= 0;
 					cfg_data <= 0;
@@ -289,7 +163,10 @@ always @(posedge CLK_50M) begin : cfg_block
 	end
 end
 
-wire reset_or = RESET | buttons[1] | status[0];
+// FES: RESET comes from the shell's own clock.
+reg [1:0] reset_sync = 2'b11;
+always @(posedge clk_1x) reset_sync <= {reset_sync[0], RESET};
+wire reset_or = reset_sync[1] | buttons[1] | status[0];
 
 ////////////////////////////  HPS I/O  //////////////////////////////////
 
@@ -301,10 +178,12 @@ wire reset_or = RESET | buttons[1] | status[0];
 
 `include "build_id.v"
 parameter CONF_STR = {
+	// FES: no load addresses: FES sends every file through ioctl, and the core
+	// writes it to the DDR address Main would have (see ROM download).
 	"N64;SS3C000000:1000000;",
-   "FS1,N64z64n64v64,Load,32000000;",
-	"F3,NDDndd,Load 64DD Disk,36000000;",
-   "F4,N64z64n64v64binrom,Load 64DD IPL,30C00000;",
+   "FS1,N64z64n64v64,Load;",
+	"F3,NDDndd,Load 64DD Disk;",
+   "F4,N64z64n64v64binrom,Load 64DD IPL;",
 	"F2,GBCGB ,Load GB-Transfer;",
    "-;",
    "C,Cheats;",
@@ -336,7 +215,7 @@ parameter CONF_STR = {
    "D0P1O[45:44],Crop Vertical,None,8,12;",
    "P1O[48:47],Aspect ratio,Original,Full Screen,[ARC1],[ARC2];",
    "P1-;",
-   "P1O[105],Video Out,Original(VI),Clean HDMI;",
+   // FES: no Clean HDMI option: it shows the picture through the MiSTer framebuffer.
    "D1P1O[104],VI Colorbits,Original(21),24;",
    "D1P1O[32],VI Bilinear,Original,Off;",
    "D1P1O[89],VI Deblur,Original,On;",
@@ -411,14 +290,12 @@ parameter CONF_STR = {
 	"V,v",`BUILD_DATE
 };
 
-wire  [1:0] buttons;
-wire [127:0] status;
 wire        forced_scandoubler;
 
 localparam [1:0] REGION_NTSC = 2'b00;
 localparam [1:0] REGION_PAL  = 2'b01;
 localparam [1:0] REGION_MPAL = 2'b10;
-wire       [1:0] region      = status[80:79];
+assign region = status[80:79];
 
 wire [19:0] joy;
 wire [19:0] joy_unmod;
@@ -438,8 +315,7 @@ wire [2:0]  ps2_kbd_led_status;
 wire [2:0]  ps2_kbd_led_use = 3'b011;
 
 wire        fixed_blanks_off = status[82];
-wire        clean_hdmi = status[105];
-wire        video_FB_en;
+wire        clean_hdmi = 1'b0; // FES: no MiSTer framebuffer
 
 wire [127:0] status_in = {status[127:40],ss_slot,status[37:0]};
 wire [15:0] status_menumask = {14'd0, clean_hdmi, fixed_blanks_off};
@@ -575,11 +451,6 @@ reg [26:0] ramdownload_wraddr;
 reg [31:0] ramdownload_wrdata;
 reg        ramdownload_wr;
 wire       ramdownload_ready;
-reg        cartN64_download;
-reg        cartGB_download;
-reg        cartDD_download;
-reg        cartDDIpl_download;
-reg        cartDDIplData_download;
 reg        cart_loaded = 0;
 reg        ddDisk_loaded = 0;
 reg        ddIpl_loaded = 0;
@@ -587,6 +458,57 @@ reg        ddIpl_loaded = 0;
 localparam CARTN64_START = 16777216;
 localparam CARTGB_START  = 8388608;
 localparam [26:0] N64DD_IPL_SIZE = 27'd4194304;
+
+// FES: Main copies the cartridge, the 64DD disk and the 64DD IPL into DDR
+// itself and tells the core only the size. Here the files come through ioctl
+// and are written to the same addresses, eight bytes at a time, in the byte
+// order Main leaves them in: big endian, found from the first byte as Main
+// does when its table of first words has no match (they agree for every word
+// in that table).
+reg         loader_req = 0;
+wire        loader_ack;
+reg  [24:0] loader_addr;
+reg  [63:0] loader_data;
+reg   [7:0] loader_be;
+reg  [63:0] pack_data;
+reg   [7:0] pack_be = 0;
+reg  [24:0] pack_addr;
+reg         pack_flush = 0;
+reg   [1:0] rom_order; // [0]: bytes of a 16-bit word swapped; [1]: 16-bit words of a 32-bit word too
+wire        ddr_index    = (ioctl_index[5:0] == 1) | (ioctl_index[5:0] == 3) | (ioctl_index[5:0] == 4);
+wire [24:0] ddr_base     = (ioctl_index[5:0] == 1) ? 25'h0400000 : // 0x32000000
+                           (ioctl_index[5:0] == 3) ? 25'h0C00000 : // 0x36000000
+                                                     25'h0180000;  // 0x30C00000
+wire  [1:0] first_order  = (ioctl_index[5:0] == 3)                                ? 2'b00 :
+                           (ioctl_dout[7:0] == 8'h37 || ioctl_dout[7:0] == 8'h27) ? 2'b01 :
+                           (ioctl_dout[7:0] == 8'h40 || ioctl_dout[7:0] == 8'h41) ? 2'b11 : 2'b00;
+wire  [1:0] order        = (ioctl_addr == 0) ? first_order : rom_order;
+wire  [1:0] lane         = {ioctl_addr[2], ioctl_addr[1] ^ order[1]};
+wire        loader_busy  = (loader_req != loader_ack) | pack_flush;
+wire        ddr_wr       = ioctl_download & ioctl_wr & ddr_index;
+wire        ddr_file_end;
+reg         ddr_end      = 0; // a file has ended; its last bytes may still be on their way
+
+assign ddr_file_end = ddr_end & ~loader_busy & ~|pack_be;
+
+always @(posedge clk_1x) begin
+   if (pack_flush && loader_req == loader_ack) begin
+      loader_addr <= pack_addr;
+      loader_data <= pack_data;
+      loader_be   <= pack_be;
+      loader_req  <= ~loader_req;
+      pack_be     <= 0;
+      pack_flush  <= 0;
+   end
+   if (ddr_wr) begin
+      rom_order <= order;
+      pack_addr <= ddr_base + ioctl_addr[26:3];
+      pack_data[lane*16 +: 16] <= order[0] ? {ioctl_dout[7:0], ioctl_dout[15:8]} : ioctl_dout;
+      pack_be[lane*2 +: 2]     <= 2'b11;
+      if (&ioctl_addr[2:1]) pack_flush <= 1;
+   end
+   if (~ioctl_download && ioctl_download_1 && |pack_be) pack_flush <= 1; // a size that is no multiple of eight
+end
 
 always @(posedge clk_1x) begin
 
@@ -599,7 +521,7 @@ always @(posedge clk_1x) begin
    ioctl_download_1 <= ioctl_download;
 
    romcopy_start <= 0;
-   ioctl_wait <= 0;
+   ioctl_wait <= ddr_wr | (loader_busy & ddr_index & ioctl_download); // FES
    ramdownload_wr <= 0;
 
    if (cartN64_download) begin
@@ -616,21 +538,25 @@ always @(posedge clk_1x) begin
       ddIpl_loaded <= 0;
    end
 
-   if (~ioctl_download && ioctl_download_1 && ioctl_index[5:0] == 1) begin
+   // FES: the file ends once its last bytes are in DDR.
+   if (~ioctl_download && ioctl_download_1) ddr_end <= 1;
+   if (ddr_file_end) ddr_end <= 0;
+
+   if (ddr_file_end && ioctl_index[5:0] == 1) begin
       romcopy_size    <= ioctl_addr;
       romcopy_start   <= 1;
       cart_loaded     <= |ioctl_addr;
    end
-   if (~ioctl_download && ioctl_download_1 && ioctl_index[5:0] == 3) begin
+   if (ddr_file_end && ioctl_index[5:0] == 3) begin
       ddDisk_loaded <= |ioctl_addr;
    end
-   if (~ioctl_download && ioctl_download_1 && ioctl_index[5:0] == 4) begin
+   if (ddr_file_end && ioctl_index[5:0] == 4) begin
       romcopy_size  <= N64DD_IPL_SIZE;
       romcopy_start <= 1;
       cart_loaded   <= 1;
       ddIpl_loaded  <= 1;
    end
-   if (~ioctl_download && ioctl_download_1 && ioctl_index[5:0] == 5) begin
+   if (ddr_file_end && ioctl_index[5:0] == 5) begin
       ddIpl_loaded <= |ioctl_addr;
    end
 
@@ -654,15 +580,15 @@ end
 assign BUTTONS[0] = osd_btn;
 assign BUTTONS[1] = 0;
 
-reg osd_btn = 0;
+// FES: module level, as Quartus Pro applies a block variable's initial value on every clock.
+integer osd_timeout = 0;
 always @(posedge clk_1x) begin : osd_block
-	integer timeout = 0;
 
-	if(!RESET) begin
+	if(!reset_sync[1]) begin // FES
 		osd_btn <= 0;
-		if(timeout < 150000000) begin
-			timeout <= timeout + 1;
-			if (timeout > 140000000)
+		if(osd_timeout < 150000000) begin
+			osd_timeout <= osd_timeout + 1;
+			if (osd_timeout > 140000000)
 				osd_btn <= ~cart_loaded;
 		end
 	end
@@ -684,6 +610,7 @@ sdram sdram
 	.*,
 	.init(~pll_locked),
 	.clk(clk_1x),
+	.clk_ram(clk_ram), // FES
 
 	.ch1_addr(sdram_Adr),
 	.ch1_din(sdram_dataWrite),
@@ -711,7 +638,6 @@ sdram sdram
 
 ///////////////////////////  SAVESTATE  /////////////////////////////////
 
-wire [1:0] ss_slot;
 wire [7:0] ss_info;
 wire ss_save, ss_load, ss_info_req;
 wire statusUpdate;
@@ -743,13 +669,10 @@ defparam savestate_ui.INFO_TIMEOUT_BITS = 25;
 
 ///////////////////////// SAVE/LOAD  /////////////////////////////
 
-wire  bk_pending;
 
 wire bk_load     = status[40] | (cartN64_download & img_mounted);
 wire bk_save     = status[41] | (OSD_STATUS & ~OSD_STATUS_1 & ~status[42]);
 
-reg use_img;
-reg OSD_STATUS_1 = 0;
 
 always @(posedge clk_1x) begin
 	reg old_downloading;
@@ -766,21 +689,12 @@ end
 
 ////////////////////////////  SYSTEM  ///////////////////////////////////
 
-wire HBlank;
-wire VBlank;
-wire Interlaced;
-wire [31:0] video_FB_base;
-wire [9:0] video_FB_sizeX;
-wire [9:0] video_FB_sizeY;
-wire video_blockVIFB;
-wire video_ce;
-
 assign DDRAM_CLK = clk_2x;
 //assign DDRAM_CLK = clk_1x;
 
 n64top 
 #(
-   .use2Xclock(1'b1)
+   .use2XclockInt(1) // FES: an integer generic
 )
 n64top
 (
@@ -859,6 +773,13 @@ n64top
    .ddr3_WE           (DDRAM_WE        ),
                       
    // ROM+SRAM+FLASH  
+   // FES: files into DDR
+   .loader_req        (loader_req        ),
+   .loader_ack        (loader_ack        ),
+   .loader_addr       (loader_addr       ),
+   .loader_data       (loader_data       ),
+   .loader_be         (loader_be         ),
+
    .cartAvailable     (cart_loaded       ),
    .romcopy_start     (romcopy_start     ),
    .romcopy_size      (romcopy_size      ),
@@ -965,63 +886,76 @@ n64top
    .video_g          (VGA_G),
    .video_b          (VGA_B),
    
-   .video_FB_en      (video_FB_en),
-   .video_FB_base    (video_FB_base),
-   .video_FB_sizeX   (video_FB_sizeX),
-   .video_FB_sizeY   (video_FB_sizeY)
+   .video_FB_en      (),
+   .video_FB_base    (),
+   .video_FB_sizeX   (),
+   .video_FB_sizeY   ()
 );
 
 assign CLK_VIDEO = clk_vid;
 assign VGA_DE = ~(HBlank | VBlank);
-assign VGA_F1 = clean_hdmi ? 1'b0 : Interlaced ^ status[1];
 assign VGA_SL = 0;
 assign VGA_DISABLE = 0;
 
 assign CE_PIXEL = video_ce;
-   
+
+// FES: the core gives its native picture and its shape to the shell, which
+// scales and places it. The menu bits behind them are clk_1x registers, so each
+// crosses into clk_vid through its own synchroniser; the bits of one change can
+// land a clock apart, and the shell takes a shape only from two equal samples.
+(* altera_attribute = {"-name SYNCHRONIZER_IDENTIFICATION FORCED_IF_ASYNCHRONOUS"} *) reg [1:0] swap_sync, pal_sync, crop_lo_sync, crop_hi_sync, ar_lo_sync, ar_hi_sync, blanks_sync;
+always @(posedge CLK_VIDEO) begin
+   swap_sync    <= {swap_sync[0],    status[1]};
+   pal_sync     <= {pal_sync[0],     status[79]};
+   crop_lo_sync <= {crop_lo_sync[0], status[44]};
+   crop_hi_sync <= {crop_hi_sync[0], status[45]};
+   ar_lo_sync   <= {ar_lo_sync[0],   status[47]};
+   ar_hi_sync   <= {ar_hi_sync[0],   status[48]};
+   blanks_sync  <= {blanks_sync[0],  fixed_blanks_off};
+end
+
+assign VGA_F1 = Interlaced ^ swap_sync[1];
+
 reg [11:0] ARCoreX = 12'd4;
 reg [11:0] ARCoreY = 12'd3;
-   
-always @(posedge clk_1x) begin
-   if (fixed_blanks_off || clean_hdmi) begin // fixed blanks off
+wire [1:0] crop = {crop_hi_sync[1], crop_lo_sync[1]};
+
+always @(posedge CLK_VIDEO) begin
+   if (blanks_sync[1]) begin // fixed blanks off
       ARCoreX <= 12'd4;
       ARCoreY <= 12'd3;
    end else begin
-      if (status[79]) begin // PAL
-         case(status[45:44]) // crop
+      if (pal_sync[1]) begin // PAL
+         case(crop)
             2'b00 : begin ARCoreX <= 12'd512 ; ARCoreY <= 12'd387 ; end
             2'b01 : begin ARCoreX <= 12'd1024; ARCoreY <= 12'd731 ; end
             2'b10 : begin ARCoreX <= 12'd2048; ARCoreY <= 12'd1419; end
-         endcase;
+            default : ;
+         endcase
       end else begin // NTSC
-         case(status[45:44]) // crop
+         case(crop)
             2'b00 : begin ARCoreX <= 12'd512 ; ARCoreY <= 12'd381 ; end
             2'b01 : begin ARCoreX <= 12'd1280; ARCoreY <= 12'd889 ; end
             2'b10 : begin ARCoreX <= 12'd2560; ARCoreY <= 12'd1714; end
-         endcase;
+            default : ;
+         endcase
       end
    end
 end
-   
-wire [1:0] ar = status[48:47];
-assign VIDEO_ARX = (!ar) ? ARCoreX : (ar - 1'd1);
-assign VIDEO_ARY = (!ar) ? ARCoreY : 12'd0;
+
+wire [1:0] ar = {ar_hi_sync[1], ar_lo_sync[1]};
+reg [11:0] arx, ary;
+always @(posedge CLK_VIDEO) begin
+   arx <= (!ar) ? ARCoreX : {10'd0, ar - 1'd1};
+   ary <= (!ar) ? ARCoreY : 12'd0;
+end
+assign VIDEO_ARX = {1'b0, arx};
+assign VIDEO_ARY = {1'b0, ary};
 
 ////////////////////////////  SNAC  ///////////////////////////////////
 
-wire snac;
-wire dataIn;
-wire dataOut;
-wire command_start;
-wire [1:0]command_padindex;
-wire [5:0]command_sendCnt;
-wire [5:0]command_receiveCnt;
-wire toPad_ena;
-wire [7:0]toPad_data;
-wire toPad_ready;
-wire toPIF_timeout;
-wire toPIF_ena;
-wire [7:0]toPIF_data;
+reg [6:0] user_out = '1; // FES: Quartus Pro assigns only variables procedurally
+assign USER_OUT = user_out;
 
 //d-  io[1] pad1
 //d+  io[0] pad2
@@ -1032,27 +966,27 @@ always @(posedge clk_1x) begin
 	if (snac) begin
 		case (command_padindex)
 			2'd0: begin//port1
-				USER_OUT[1] <= dataOut;
+				user_out[1] <= dataOut;
 				dataIn <= USER_IN[1];
 			end
 			2'd1: begin//port2
-				USER_OUT[0] <= dataOut;
+				user_out[0] <= dataOut;
 				dataIn <= USER_IN[0];
 			end
 			2'd2: begin//port3
-				USER_OUT[5] <= dataOut;
+				user_out[5] <= dataOut;
 				dataIn <= USER_IN[5];
 			end
 			2'd3: begin//port4
-				USER_OUT[4] <= dataOut;
+				user_out[4] <= dataOut;
 				dataIn <= USER_IN[4];
 			end
 		endcase
-		USER_OUT[2] <= 1'b1;
-		USER_OUT[3] <= 1'b1;
-		USER_OUT[6] <= 1'b1;
+		user_out[2] <= 1'b1;
+		user_out[3] <= 1'b1;
+		user_out[6] <= 1'b1;
 	end else begin
-		USER_OUT <= '1;
+		user_out <= '1;
 	end
 end
 

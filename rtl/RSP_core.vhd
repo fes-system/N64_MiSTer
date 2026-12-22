@@ -3,7 +3,6 @@ use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all;   
 use STD.textio.all;
 
-library mem;
 use work.pFunctions.all;
 use work.pRSP.all;
 
@@ -429,7 +428,7 @@ begin
 --##############################################################
 --############################### register file
 --##############################################################
-   iregisterfile1 : entity mem.RamMLAB
+   iregisterfile1 : entity work.RamMLAB
 	GENERIC MAP 
    (
       width      => 32,
@@ -453,7 +452,7 @@ begin
    regs1_address_b <= std_logic_vector(decSource1);
    regs2_address_b <= std_logic_vector(decSource2);
    
-   iregisterfile2 : entity mem.RamMLAB
+   iregisterfile2 : entity work.RamMLAB
 	GENERIC MAP 
    (
       width      => 32,
@@ -474,7 +473,7 @@ begin
 
    gVectorRegs : for i in 0 to 7 generate
    begin
-      iregisterfile1_hi : entity mem.RamMLAB
+      iregisterfile1_hi : entity work.RamMLAB
       GENERIC MAP 
       (
          width      => 8,
@@ -489,7 +488,7 @@ begin
          q          => vec_data_b_1((i * 2) + 1)
       );
       
-      iregisterfile1_lo : entity mem.RamMLAB
+      iregisterfile1_lo : entity work.RamMLAB
       GENERIC MAP 
       (
          width      => 8,
@@ -504,7 +503,7 @@ begin
          q          => vec_data_b_1(i * 2)
       );
       
-      iregisterfile2_hi : entity mem.RamMLAB
+      iregisterfile2_hi : entity work.RamMLAB
       GENERIC MAP 
       (
          width      => 8,
@@ -519,7 +518,7 @@ begin
          q          => vec_data_b_2((i * 2) + 1)
       );
       
-      iregisterfile2_lo : entity mem.RamMLAB
+      iregisterfile2_lo : entity work.RamMLAB
       GENERIC MAP 
       (
          width      => 8,

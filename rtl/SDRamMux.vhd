@@ -38,7 +38,6 @@ library IEEE;
 use IEEE.std_logic_1164.all;  
 use IEEE.numeric_std.all; 
 
-library mem;
 use work.pSDRAM.all;
 
 entity SDRamMux is
@@ -323,7 +322,7 @@ begin
       end if;
    end process;
    
-   iRDPFifo: entity mem.SyncFifoFallThrough
+   iRDPFifo: entity work.SyncFifoFallThrough
    generic map
    (
       SIZE             => 128,
@@ -343,7 +342,7 @@ begin
       Empty    => rdp9fifo_empty   
    );   
    
-   iRDPFifoZ: entity mem.SyncFifoFallThrough
+   iRDPFifoZ: entity work.SyncFifoFallThrough
    generic map
    (
       SIZE             => 128,
@@ -363,7 +362,7 @@ begin
       Empty    => rdp9fifoZ_empty   
    );
 
-   iROMCOPYFifo: entity mem.SyncFifoFallThrough
+   iROMCOPYFifo: entity work.SyncFifoFallThrough
    generic map
    (
       SIZE             => 32,

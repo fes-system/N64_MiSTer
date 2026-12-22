@@ -1,0 +1,13 @@
+# N64 (fes-system/N64_MiSTer, branch fes), built as mister.n64. rtl/sdram.sv
+# programs CAS latency 2 at 62.5 MHz. It puts READ on the pins at the clk_1x
+# edge that leaves STATE_RW1 and takes the first word from dq_reg (sampled from
+# DQ on every rising edge) when the read's data_ready_delay bit reaches 1, so
+# the word kept is the one registered 3 clocks after READ's edge. clk_1x is the
+# PLL's outclk_0. SDRAM_CLK is outclk_3 inverted, upstream's phase: 11.556 ns
+# after clk_1x. nCS is address bit 26, picking one of the two chips.
+version = 1
+cas_latency = 2
+read_clock = 3
+controller_clock = 0
+forwarded_clock = 3
+chips = 2

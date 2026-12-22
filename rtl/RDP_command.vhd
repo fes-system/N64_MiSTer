@@ -2,7 +2,6 @@ library IEEE;
 use IEEE.std_logic_1164.all;  
 use IEEE.numeric_std.all; 
 
-library mem;
 use work.pRDP.all;
 
 entity RDP_command is
@@ -91,7 +90,7 @@ architecture arch of RDP_command is
 
 begin 
 
-   iCommandFifo: entity mem.SyncFifoFallThrough
+   iCommandFifo: entity work.SyncFifoFallThrough
    generic map
    (
       SIZE             => 64,

@@ -2,7 +2,6 @@ library IEEE;
 use IEEE.std_logic_1164.all;  
 use IEEE.numeric_std.all;   
 
-library mem;
 use work.pFunctions.all;
 use work.pexport.all;
 
@@ -785,7 +784,7 @@ begin
       end if;
    end process;
    
-   iSyncFifo: entity mem.SyncFifoFallThroughMLAB
+   iSyncFifo: entity work.SyncFifoFallThroughMLAB
    generic map
    (
       SIZE              => 8,
@@ -873,7 +872,7 @@ begin
 --##############################################################
 --############################### FPU register file
 --##############################################################
-   iregisterfileFPU1LO : entity mem.RamMLAB
+   iregisterfileFPU1LO : entity work.RamMLAB
 	GENERIC MAP 
    (
       width                               => 32,
@@ -887,7 +886,7 @@ begin
       rdaddress  => FPUregs1_address_b,
       q          => FPUregs1_q_b(31 downto 0)
 	);
-   iregisterfileFPU1HI : entity mem.RamMLAB
+   iregisterfileFPU1HI : entity work.RamMLAB
 	GENERIC MAP 
    (
       width                               => 32,
@@ -918,7 +917,7 @@ begin
    FPUregs1_address_b <= std_logic_vector(decFPUSource1);
    FPUregs2_address_b <= std_logic_vector(decFPUSource2);
    
-   iregisterfileFPU2LO : entity mem.RamMLAB
+   iregisterfileFPU2LO : entity work.RamMLAB
 	GENERIC MAP 
    (
       width                               => 32,
@@ -932,7 +931,7 @@ begin
       rdaddress  => FPUregs2_address_b,
       q          => FPUregs2_q_b(31 downto 0)
 	);
-   iregisterfileFPU2HI : entity mem.RamMLAB
+   iregisterfileFPU2HI : entity work.RamMLAB
 	GENERIC MAP 
    (
       width                               => 32,
@@ -950,7 +949,7 @@ begin
 --##############################################################
 --############################### register file
 --##############################################################
-   iregisterfile1 : entity mem.RamMLAB
+   iregisterfile1 : entity work.RamMLAB
 	GENERIC MAP 
    (
       width                               => 64,
@@ -978,7 +977,7 @@ begin
    regs1_address_b <= std_logic_vector(decSource1);
    regs2_address_b <= std_logic_vector(decSource2);
    
-   iregisterfile2 : entity mem.RamMLAB
+   iregisterfile2 : entity work.RamMLAB
 	GENERIC MAP 
    (
       width                               => 64,
@@ -993,7 +992,7 @@ begin
       q          => regs2_q_b
 	);
    
-   --iregisterfileSS : entity mem.RamMLAB
+   --iregisterfileSS : entity work.RamMLAB
 	--GENERIC MAP 
    --(
    --   width                               => 64,
