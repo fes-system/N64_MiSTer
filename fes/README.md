@@ -20,6 +20,10 @@ under `fes/`; edits to upstream files are marked `FES:` with their reason.
 - **SDRAM.** The chip's clock is `outclk_3` inverted, upstream's phase; see
   `sdram.toml`.
 
+- **Pads.** FES sends the buttons of a SNES-style pad and no analog stick yet,
+  so `Swap Analog<->DPAD` is on by default and `jn` puts Z on Select, C Down on
+  X and C Left on Y. C Up and C Right have no pad button.
+
 ## User-supplied files
 
 The console's boot ROM (PIF) and games are not part of this repository.
