@@ -17,6 +17,8 @@ under `fes/`; edits to upstream files are marked `FES:` with their reason.
   SDRAM.
 - **Video.** The core's native picture goes to the shell. MiSTer's scaler,
   effects and analogue output are not used.
+- **RDRAM.** The core waits on every DDRAM read, so its `DDRAM_*` port goes on
+  the board's FPGA-only LPDDR4; see `ddram.toml`.
 - **SDRAM.** The chip's clock is `outclk_3` inverted, upstream's phase; see
   `sdram.toml`.
 

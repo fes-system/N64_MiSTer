@@ -1,0 +1,8 @@
+# N64: rtl/DDR3Mux.vhd has one read in flight and the CPU, RSP and RDP wait for
+# it, so RDRAM goes on the DE25's FPGA-only LPDDR4. Everything the core reads
+# from DDRAM (RDRAM, the ROM on its way to SDRAM, saves, the display's copy) it
+# wrote there itself; the host never touches it. DDRAM_CLK is clk_2x, the
+# PLL's outclk_2, 125 MHz. The core retunes only its video PLL.
+version = 1
+memory = "fpga"
+clock = 2
