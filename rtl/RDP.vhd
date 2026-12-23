@@ -3,7 +3,6 @@ use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all; 
 use STD.textio.all;
 
-library mem;
 use work.pFunctions.all;
 use work.pRDP.all;
 
@@ -797,7 +796,7 @@ begin
       end if;
    end process; 
    
-   iCommandCopyRAM: entity mem.dpram
+   iCommandCopyRAM: entity work.dpram
    generic map 
    ( 
       addr_width  => 5,
@@ -875,7 +874,7 @@ begin
    
    tile_RdAddr <= tile_pipe when (tile_usePipe = '1') else tile_Command;
    
-   itileSettings : entity mem.RamMLAB
+   itileSettings : entity work.RamMLAB
 	GENERIC MAP 
    (
       width      => 47, -- 56 - 1 - 8 = 47
@@ -890,7 +889,7 @@ begin
       q          => tileSettings_RdData
 	);
    
-   itileSize : entity mem.RamMLAB
+   itileSize : entity work.RamMLAB
 	GENERIC MAP 
    (
       width      => 48, -- 56 - 8 = 48
@@ -924,7 +923,7 @@ begin
    settings_tile.Tile_maskS    <= unsigned(tileSettings_RdData( 7 downto  4));
    settings_tile.Tile_shiftS   <= unsigned(tileSettings_RdData( 3 downto  0));
    
-   iTextureReceiveRAM: entity mem.dpram
+   iTextureReceiveRAM: entity work.dpram
    generic map 
    ( 
       addr_width  => 5,
@@ -1060,7 +1059,7 @@ begin
    gTextureRam: for i in 0 to 7 generate
    begin
    
-      iTextureRAM: entity mem.dpram
+      iTextureRAM: entity work.dpram
       generic map 
       ( 
          addr_width  => 8,
@@ -1088,7 +1087,7 @@ begin
    gPaletteRam: for i in 1 to 3 generate
    begin
    
-      iPaletteRam: entity mem.dpram
+      iPaletteRam: entity work.dpram
       generic map 
       ( 
          addr_width  => 8,
@@ -1111,7 +1110,7 @@ begin
       
    end generate;
    
-   iFBRAM: entity mem.dpram_dif
+   iFBRAM: entity work.dpram_dif
    generic map 
    ( 
       addr_width_a => 10,
@@ -1134,7 +1133,7 @@ begin
       q_b         => FBReadData
    );
    
-   iFBRAMZ: entity mem.dpram_dif
+   iFBRAMZ: entity work.dpram_dif
    generic map 
    ( 
       addr_width_a => 10,
@@ -1157,7 +1156,7 @@ begin
       q_b         => FBReadDataZ
    );
    
-   iFBRAM9: entity mem.dpram_dif
+   iFBRAM9: entity work.dpram_dif
    generic map 
    ( 
       addr_width_a => 8,
@@ -1180,7 +1179,7 @@ begin
       q_b         => FBReadData9
    );
    
-   iFBRAM9Z: entity mem.dpram_dif
+   iFBRAM9Z: entity work.dpram_dif
    generic map 
    ( 
       addr_width_a => 8,

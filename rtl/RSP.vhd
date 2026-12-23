@@ -3,7 +3,6 @@ use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all; 
 use STD.textio.all;
 
-library mem;
 use work.pFunctions.all;
 use work.pRSP.all;
 
@@ -676,7 +675,7 @@ begin
    end process; 
    
    -- DMA exchange
-   iSyncFifo_IN: entity mem.SyncFifoFallThrough
+   iSyncFifo_IN: entity work.SyncFifoFallThrough
    generic map
    (
       SIZE             => 64,
@@ -742,7 +741,8 @@ begin
       generic map 
       ( 
          addr_width => 8,
-         data_width => 8
+         data_width => 8,
+         mode       => "tdp_a" -- FES
       )
       port map
       (

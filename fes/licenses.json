@@ -1,0 +1,519 @@
+{
+  "expression": "GPL-2.0-or-later AND GPL-3.0-or-later",
+  "files": [
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2023 Robert Peip"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "N64.sv"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/AI.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/DDR3Mux.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/Gamepad.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/MI.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/N64_SNAC.v"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/PI.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/PIF.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/PIF_cic6105.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/PI_DD.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RDP.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RDP_BlendColor.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RDP_CombineAlpha.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RDP_CombineColor.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RDP_DitherCalc.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RDP_DitherFetch.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RDP_FBread.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RDP_LOD.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RDP_PerspCorr.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RDP_RGBACorrection.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RDP_TexCoordClamp.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RDP_TexFetch.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RDP_TexSingle.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RDP_TexTile.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RDP_Zbuffer.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RDP_command.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RDP_package.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RDP_pipeline.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RDP_raster.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RDP_raster_perspcorr.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RDRAMRegs.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RI.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RSP.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RSP_core.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RSP_divsqrt.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RSP_divtable.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RSP_package.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RSP_vector.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/RamMLAB.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SDRamMux.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SI.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/Shiftreg.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SyncFifo.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SyncFifoFallThrough.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SyncFifoFallThroughMLAB.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SyncRam.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SyncRamDual.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SyncRamDualByteEnable.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SyncRamDualNotPow2.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/VI.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/VI_filter.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/VI_filter_pen.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/VI_lineProcess.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/VI_linefetch.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/VI_outProcess.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/VI_overlay.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/VI_package.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/VI_sqrt.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/VI_videoout.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/VI_videoout_async.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/VI_videoout_sync.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cpu.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cpu_FPU.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cpu_FPU_sqrt.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cpu_TLB_data.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cpu_TLB_instr.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cpu_cop0.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cpu_datacache.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cpu_instrcache.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cpu_mul.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/divider.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/dpram.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/export.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/functions.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/keyboard_scanner.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/memorymux.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/n64top.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/pifrom.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/pll_cfg.v"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/savemem.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/savestate_ui.sv"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/savestates.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2015-2019 Sorgelig"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/sdram.sv"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/statemanager.vhd"
+    }
+  ],
+  "format": 1,
+  "problems": [],
+  "project": "N64",
+  "root_licence_files": [
+    "LICENSE"
+  ]
+}

@@ -2,7 +2,6 @@ library IEEE;
 use IEEE.std_logic_1164.all;  
 use IEEE.numeric_std.all; 
 
-library mem;
 use work.pVI.all;
 
 entity VI_videoout is
@@ -161,6 +160,8 @@ architecture arch of VI_videoout is
    signal FetchLineCount      : unsigned(9 downto 0);
    
    signal fetchAddr           : unsigned(9 downto 0);
+   signal overlay_x           : integer range 0 to 2047; -- FES: ranged as VI_overlay's ports, for GHDL
+   signal overlay_y           : integer range 0 to 1023;
    signal fetchAddr9          : unsigned(9 downto 0);
    type tfetchDataArray is array(0 to 2) of std_logic_vector(31 downto 0);
    signal fetchDataArray      : tfetchDataArray;
@@ -209,6 +210,11 @@ architecture arch of VI_videoout is
    
    signal gotFirstFrame       : std_logic := '0';
    
+   -- FES: the two settings that upstream builds with logic, registered in clk1x so that a
+   -- register, not a gate that can glitch, feeds each one's synchroniser in clkvid
+   signal settings_isPAL       : std_logic := '0';
+   signal settings_fixedBlanks : std_logic := '1';
+
    -- overlay
    signal overlay_xpos        : unsigned(9 downto 0);
    signal overlay_ypos        : unsigned(8 downto 0);
@@ -224,6 +230,12 @@ architecture arch of VI_videoout is
    signal overlay_error_data  : std_logic_vector(23 downto 0);
    signal overlay_error_ena   : std_logic;   
    
+   -- FES: the overlay switches come from clk1x and gate pixels drawn on clkvid
+   signal fpscountOn_s1       : std_logic := '0';
+   signal fpscountOn_vid      : std_logic := '0';
+   signal errorEna_s1         : std_logic := '0';
+   signal errorEna_vid        : std_logic := '0';
+
 begin 
 
    error_vi             <= error_outProcess or error_linefetch;
@@ -240,9 +252,9 @@ begin
 
    videoout_settings.CTRL_TYPE         <= VI_CTRL_TYPE;
    videoout_settings.CTRL_SERRATE      <= VI_CTRL_SERRATE;
-   videoout_settings.isPAL             <= ISPAL;
+   videoout_settings.isPAL             <= settings_isPAL; -- FES: was ISPAL
    videoout_settings.VI_DIRECTFBMODE   <= VI_DIRECTFBMODE and gotFirstFrame;
-   videoout_settings.fixedBlanks       <= FIXEDBLANKS or not gotFirstFrame;
+   videoout_settings.fixedBlanks       <= settings_fixedBlanks; -- FES: was FIXEDBLANKS or not gotFirstFrame
    videoout_settings.CROPVERTICAL      <= CROPVERTICAL;
    videoout_settings.videoSizeY        <= VI_V_VIDEO_END - VI_V_VIDEO_START - to_integer(CROPVERTICAL & "0000");
    videoout_settings.VI_V_SYNC         <= VI_V_SYNC;
@@ -282,6 +294,9 @@ begin
             gotFirstFrame <= '1'; -- Used to activate Fixed Blanks or Direct FB mode
          end if;
          
+         settings_isPAL       <= ISPAL; -- FES
+         settings_fixedBlanks <= FIXEDBLANKS or not gotFirstFrame;
+
       end if;
    end process;
    
@@ -352,7 +367,7 @@ begin
    glinerams: for i in 0 to 2 generate
       signal addr9_corrected : unsigned(9 downto 0);
    begin
-      ilineram: entity mem.dpram_dif
+      ilineram: entity work.dpram_dif
       generic map 
       ( 
          addr_width_a  => 9,
@@ -376,7 +391,7 @@ begin
       
       addr9_corrected <= fetchAddr9 + addr9_offset(i);
       
-      ilineram9: entity mem.dpram_dif
+      ilineram9: entity work.dpram_dif
       generic map 
       ( 
          addr_width_a  => 6,
@@ -493,7 +508,7 @@ begin
    filterram_addr_A <= filter_y_out(0) & std_logic_vector(filter_x_out);
    filterram_di_A   <= std_logic_vector(filter_color.r) & std_logic_vector(filter_color.g) & std_logic_vector(filter_color.b);
 
-   ifilterRAM: entity mem.dpram
+   ifilterRAM: entity work.dpram
    generic map 
    ( 
       addr_width  => 11,
@@ -561,7 +576,7 @@ begin
    outram_addr_A <= out_y(0) & std_logic_vector(out_x);
    outram_di_A   <= std_logic_vector(out_color);
 
-   ioutRAM: entity mem.dpram
+   ioutRAM: entity work.dpram
    generic map 
    ( 
       addr_width  => 11,
@@ -613,17 +628,31 @@ begin
    );  
    
    -- texts
+   overlay_x <= to_integer(overlay_xpos);
+   overlay_y <= to_integer(overlay_ypos);
+   
    fpstext( 7 downto 0) <= resize(fpscountBCD(3 downto 0), 8) + 16#30#;
    fpstext(15 downto 8) <= resize(fpscountBCD(7 downto 4), 8) + 16#30#;
    
+   -- FES: two registers on clkvid for each overlay switch
+   process (clkvid)
+   begin
+      if rising_edge(clkvid) then
+         fpscountOn_s1  <= fpscountOn;
+         fpscountOn_vid <= fpscountOn_s1;
+         errorEna_s1    <= errorEna;
+         errorEna_vid   <= errorEna_s1;
+      end if;
+   end process;
+
    ioverlayFPS : entity work.VI_overlay generic map (2, 4, 16, x"0000FF")
    port map
    (
       clk                    => clkvid,
       ce                     => videoout_out.ce,
-      ena                    => fpscountOn,                    
-      i_pixel_out_x          => to_integer(overlay_xpos),
-      i_pixel_out_y          => to_integer(overlay_ypos),
+      ena                    => fpscountOn_vid, -- FES: was fpscountOn
+      i_pixel_out_x          => overlay_x,
+      i_pixel_out_y          => overlay_y,
       o_pixel_out_data       => overlay_fps_data,
       o_pixel_out_ena        => overlay_fps_ena,
       textstring             => fpstext
@@ -642,9 +671,9 @@ begin
    (
       clk                    => clkvid,
       ce                     => videoout_out.ce,
-      ena                    => errorEna,                    
-      i_pixel_out_x          => to_integer(overlay_xpos),
-      i_pixel_out_y          => to_integer(overlay_ypos),
+      ena                    => errorEna_vid, -- FES: was errorEna
+      i_pixel_out_x          => overlay_x,
+      i_pixel_out_y          => overlay_y,
       o_pixel_out_data       => overlay_error_data,
       o_pixel_out_ena        => overlay_error_ena,
       textstring             => x"45" & errortext

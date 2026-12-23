@@ -44,7 +44,6 @@ library IEEE;
 use IEEE.std_logic_1164.all;  
 use IEEE.numeric_std.all; 
 
-library mem;
 use work.pDDR3.all;
 
 entity DDR3Mux is
@@ -113,7 +112,15 @@ entity DDR3Mux is
       PIfifo_empty     : out std_logic;
 
       VIFBfifo_Din     : in  std_logic_vector(87 downto 0); -- 64bit data + 24 bit address
-      VIFBfifo_Wr      : in  std_logic     
+      VIFBfifo_Wr      : in  std_logic;
+      
+      -- FES: files sent through ioctl are written to DDR here, one 64-bit word
+      -- for each change of loader_req (clk1x), answered by loader_ack following it
+      loader_req       : in  std_logic := '0';
+      loader_ack       : out std_logic := '0';
+      loader_addr      : in  std_logic_vector(24 downto 0) := (others => '0');
+      loader_data      : in  std_logic_vector(63 downto 0) := (others => '0');
+      loader_be        : in  std_logic_vector(7 downto 0) := (others => '0')
    );
 end entity;
 
@@ -175,7 +182,12 @@ architecture arch of DDR3Mux is
 
    signal clk1x_captureNext : std_logic := '0';
 
+   -- FES: file loader
+   signal loader_done       : std_logic := '0';
+
 begin 
+
+   loader_ack <= loader_done; -- FES
 
    ddr3_ADDR(28 downto 25) <= "0011";
    
@@ -375,6 +387,15 @@ begin
                      ddr3_ADDR(24 downto 0) <= "0" & VIFBfifo_Dout(87 downto 64);
                      ddr3_BURSTCNT <= x"01";
                   
+                  elsif (loader_req /= loader_done) then -- FES: file loader
+                  
+                     loader_done <= loader_req;
+                     ddr3_WE     <= '1';
+                     ddr3_DIN    <= loader_data;
+                     ddr3_BE     <= loader_be;
+                     ddr3_ADDR(24 downto 0) <= loader_addr;
+                     ddr3_BURSTCNT <= x"01";
+                  
                   end if;   
                   
                end if;
@@ -453,7 +474,7 @@ begin
    end process;
    
    
-   iRSPFifo: entity mem.SyncFifoFallThrough
+   iRSPFifo: entity work.SyncFifoFallThrough
    generic map
    (
       SIZE             => 64,
@@ -473,7 +494,7 @@ begin
       Empty    => rspfifo_empty   
    );   
    
-   iRDPFifo: entity mem.SyncFifoFallThrough
+   iRDPFifo: entity work.SyncFifoFallThrough
    generic map
    (
       SIZE             => 256,
@@ -493,7 +514,7 @@ begin
       Empty    => rdpfifo_empty   
    );   
    
-   iRDPFifoZ: entity mem.SyncFifoFallThrough
+   iRDPFifoZ: entity work.SyncFifoFallThrough
    generic map
    (
       SIZE             => 256,
@@ -513,7 +534,7 @@ begin
       Empty    => rdpfifoZ_empty   
    );   
    
-   iPIFifo: entity mem.SyncFifoFallThrough
+   iPIFifo: entity work.SyncFifoFallThrough
    generic map
    (
       SIZE             => 256,
@@ -533,7 +554,7 @@ begin
       Empty    => PIFifo_empty   
    );   
    
-   iVIFBFifo: entity mem.SyncFifoFallThrough
+   iVIFBFifo: entity work.SyncFifoFallThrough
    generic map
    (
       SIZE             => 1024,

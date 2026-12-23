@@ -3,7 +3,6 @@ use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all;   
 use STD.textio.all;
 
-library mem;
 use work.pFunctions.all;
 
 entity cpu_datacache is
@@ -86,12 +85,22 @@ architecture arch of cpu_datacache is
    signal fillAddr         : unsigned(31 downto 0) := (others => '0');
 
    -- data
-   signal tag_read_addr_1x : unsigned(8 downto 0) := (others => '0');
-   signal tag_read_addr_2x : unsigned(8 downto 0) := (others => '0');
-   
    signal ram_grant_2x     : std_logic := '0';
-   signal cache_addr_a     : unsigned(9 downto 0) := (others => '0');
-   signal cache_wr_a       : std_logic;
+   
+   -- FES: the fill crosses from clk2x through clk1x to clk93 before it is used
+   signal fill_ptr_2x      : std_logic := '0';
+   signal fill_data_2x     : std_logic_vector(127 downto 0) := (others => '0');
+   signal fill_data_1x     : std_logic_vector(127 downto 0) := (others => '0');
+   signal fill_data_93     : std_logic_vector(127 downto 0) := (others => '0');
+   
+   signal bank_wren        : std_logic_vector(1 downto 0);
+   signal bank_be          : std_logic_vector(7 downto 0);
+   signal bank_data        : std_logic_vector(127 downto 0);
+   signal bank_q           : std_logic_vector(127 downto 0);
+   signal cache_fill       : std_logic;
+   signal bank_sel_1       : std_logic := '0';
+   signal bypass_be        : std_logic_vector(7 downto 0) := (others => '0');
+   signal bypass_data      : std_logic_vector(63 downto 0) := (others => '0');
    
    signal cache_address_b  : std_logic_vector(9 downto 0);
    signal cache_data_b     : std_logic_vector(63 downto 0);
@@ -161,7 +170,7 @@ begin
                      '1' & tag_compare(20 downto 0);
    
    
-   itagram : entity mem.dpram
+   itagram : entity work.dpram
    generic map 
    ( 
       addr_width  => 9,
@@ -189,7 +198,7 @@ begin
    
 
    
-   --itagram : entity mem.RamMLAB
+   --itagram : entity work.RamMLAB
    --generic map
    --(
    --   width      => 22, -- 20 bits(31..12) of address + 1 bit valid + 1 bit dirty
@@ -216,7 +225,7 @@ begin
    process (clk1x)
    begin
       if rising_edge(clk1x) then
-         tag_read_addr_1x <= tag_read_addr(12 downto 4);
+         fill_data_1x <= fill_data_2x;
       end if;
    end process;
    
@@ -224,47 +233,95 @@ begin
    begin
       if rising_edge(clk2x) then
       
-         tag_read_addr_2x <= tag_read_addr_1x;
-      
          if (ram_grant = '1'and ram_active = '1') then
             ram_grant_2x <= '1';
          end if;
          
          if (ram_grant = '1') then
-            cache_addr_a <= tag_read_addr_2x & "0";
+            fill_ptr_2x <= '0';
          elsif (ddr3_DOUT_READY = '1') then
-            cache_addr_a <= cache_addr_a + 1;
-            if (ram_grant_2x = '1' and cache_addr_a(0) = '1') then
-               ram_grant_2x <= '0';
+            fill_ptr_2x <= not fill_ptr_2x;
+            if (ram_grant_2x = '1') then
+               if (fill_ptr_2x = '1') then
+                  ram_grant_2x                <= '0';
+                  fill_data_2x(127 downto 64) <= ddr3_DOUT;
+               else
+                  fill_data_2x( 63 downto  0) <= ddr3_DOUT;
+               end if;
             end if;
          end if;
          
       end if;
    end process;
 
-   cache_wr_a    <= ram_grant_2x and ddr3_DOUT_READY;
-
-   gcache: for i in 0 to 7 generate
+   -- FES: Agilex 5 has no true dual port RAM on two clocks. Upstream wrote the
+   -- fill on clk2x and the stores on clk93; here clk93 writes both. Both beats
+   -- are in fill_data_1x at least one clk1x edge before ram_done rises (the
+   -- request goes back through DDR3Mux and memorymux), so on that clk93 edge
+   -- fill_data_93 has the line, and the ram_done cycle writes all 16 bytes with
+   -- the store that missed merged in. cache_q_b reads what upstream's port B
+   -- did: the fill while it completes, and new data after a write.
+   
+   cache_fill <= '1' when (state = FILL and ram_done = '1') else '0';
+   
+   bank_be    <= (others => '1') when (cache_fill = '1') else cache_be_b;
+   
+   gbank: for i in 0 to 1 generate
+      signal hit : std_logic;
    begin
-      icache: entity work.dpram
-      generic map 
-      ( 
-         addr_width  => 10,
-         data_width  => 8
-      )
+      hit <= '1' when (cache_we_b = '1' and unsigned(cache_address_b(0 downto 0)) = i) else '0';
+      
+      bank_wren(i) <= cache_fill or hit;
+      
+      gbyte: for b in 0 to 7 generate
+         bank_data(i*64 + b*8 + 7 downto i*64 + b*8) <= 
+            fill_data_93(i*64 + b*8 + 7 downto i*64 + b*8) when (cache_fill = '1' and (hit = '0' or cache_be_b(b) = '0')) else
+            cache_data_b(b*8 + 7 downto b*8);
+      end generate;
+      
+      ibank: entity work.fes_cachebank
       port map
       (
-         clock_a     => clk2x,
-         address_a   => std_logic_vector(cache_addr_a),
-         data_a      => ddr3_DOUT(((i * 8) + 7) downto (i*8)),
-         wren_a      => cache_wr_a,
-         
-         clock_b     => clk93,
-         address_b   => cache_address_b,
-         data_b      => cache_data_b(((i * 8) + 7) downto (i*8)),
-         wren_b      => cache_we_b and cache_be_b(i),
-         q_b         => cache_q_b(((i * 8) + 7) downto (i*8))
+         clock       => clk93,
+         address_w   => cache_address_b(9 downto 1),
+         data_w      => bank_data(i*64 + 63 downto i*64),
+         be_w        => bank_be,
+         wren_w      => bank_wren(i),
+         address_r   => cache_address_b(9 downto 1),
+         q_r         => bank_q(i*64 + 63 downto i*64)
       );
+   end generate;
+   
+   process (clk93)
+   begin
+      if rising_edge(clk93) then
+         fill_data_93 <= fill_data_1x;
+         bank_sel_1   <= cache_address_b(0);
+         
+         bypass_be    <= (others => '0');
+         if (cache_address_b(0) = '1') then
+            bypass_data <= bank_data(127 downto 64);
+         else
+            bypass_data <= bank_data(63 downto 0);
+         end if;
+         
+         if (cache_fill = '1' or cache_we_b = '1') then
+            bypass_be   <= bank_be;
+         elsif (state = FILL) then
+            bypass_be   <= (others => '1');
+            if (cache_address_b(0) = '1') then
+               bypass_data <= fill_data_1x(127 downto 64);
+            else
+               bypass_data <= fill_data_1x(63 downto 0);
+            end if;
+         end if;
+      end if;
+   end process;
+   
+   gq: for b in 0 to 7 generate
+      cache_q_b(b*8 + 7 downto b*8) <= bypass_data(b*8 + 7 downto b*8)       when (bypass_be(b) = '1') else
+                                       bank_q(64 + b*8 + 7 downto 64 + b*8) when (bank_sel_1 = '1') else
+                                       bank_q(b*8 + 7 downto b*8);
    end generate;
    
    cache_address_b <= std_logic_vector(tag_read_addr(12 downto 3)) when (state /= IDLE) else 

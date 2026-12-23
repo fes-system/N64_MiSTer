@@ -3,7 +3,6 @@ use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all; 
 use STD.textio.all;
 
-library mem;
 
 entity AI is
    port 
@@ -81,8 +80,17 @@ architecture arch of AI is
    signal fifo_nearfull_clk1x : std_logic_vector(3 downto 0);
    
    signal dataValid_clkvid    : std_logic_vector(3 downto 0);
+
+   -- FES: the DE25 shell takes the core's audio in clk1x, and a whole sample cannot cross from
+   -- clkvid without tearing. So the sample FIFO and the DAC timing below run in clk1x, and only
+   -- one bit crosses: vid_toggle flips on every clkvid edge and vid_tick is one clk1x cycle for
+   -- each flip. clkvid (at most 49.7 MHz) holds each level for 20 ns or more, longer than clk1x's
+   -- 16 ns, so every flip is seen exactly once and the DAC still counts video clocks.
+   signal vid_toggle          : std_logic := '0';
+   signal vid_toggle_sync     : std_logic_vector(2 downto 0) := (others => '0');
+   signal vid_tick            : std_logic := '0';
       
-   -- clk vid signals   
+   -- clk vid signals (FES: in clk1x, timed by vid_tick)
    signal waittime            : unsigned(14 downto 0) := (others => '0');
    signal fifo_next           : std_logic := '0';
    signal soundFifoTimeout    : integer range 0 to 2047 := 0;
@@ -259,11 +267,22 @@ begin
    end process;
    
    
+   -- FES: one bit from clkvid, see vid_tick above
    process (clkvid)
+   begin
+      if rising_edge(clkvid) then
+         vid_toggle <= not vid_toggle;
+      end if;
+   end process;
+
+   process (clk1x) -- FES: was clkvid
       variable soundSignedL : signed(15 downto 0);
       variable soundSignedR : signed(15 downto 0);
    begin
-      if rising_edge(clkvid) then
+      if rising_edge(clk1x) then
+
+         vid_toggle_sync <= vid_toggle_sync(1 downto 0) & vid_toggle;
+         vid_tick        <= vid_toggle_sync(2) xor vid_toggle_sync(1);
       
          fifo_wr   <= '0';
          fifo_rd   <= '0';
@@ -284,6 +303,7 @@ begin
          end if;
          
          -- timing for readout
+         if (vid_tick = '1') then -- FES: one step for each clkvid edge
          waittime <= waittime - 1;
          if (waittime = 0) then
          
@@ -328,11 +348,12 @@ begin
                
             end if;  
          end if;
+         end if; -- FES: vid_tick
          
       end if;
    end process;
    
-   iSyncFifo: entity mem.SyncFifoFallThrough
+   iSyncFifo: entity work.SyncFifoFallThrough
    generic map
    (
       SIZE             => 8,
@@ -341,7 +362,7 @@ begin
    )
    port map
    ( 
-      clk      => clkvid,
+      clk      => clk1x, -- FES: was clkvid
       reset    => '0',  
       Din      => fifo_Din,     
       Wr       => fifo_wr,      
@@ -411,11 +432,11 @@ begin
                out_count <= (others => '0');
             end if;
             
-            wait until rising_edge(clkvid);
+            wait until rising_edge(clk1x); -- FES: was clkvid
 
-            if (waittime = 0) then
-               wait until rising_edge(clkvid);
-               wait until rising_edge(clkvid);
+            if (vid_tick = '1' and waittime = 0) then
+               wait until rising_edge(clk1x);
+               wait until rising_edge(clk1x);
                
                write(line_out, to_hstring(sound_out_left & sound_out_right));
                writeline(outfile, line_out);

@@ -23,7 +23,7 @@ module sdram
 	input             init,        // reset to initialize RAM
 	input             clk,         // clock ~100MHz
 
-	inout  reg [15:0] SDRAM_DQ,    // 16 bit bidirectional data bus
+	inout      [15:0] SDRAM_DQ,    // 16 bit bidirectional data bus (FES: a net driven from dq_out; Quartus Pro drives no inout procedurally)
 	output reg [12:0] SDRAM_A,     // 13 bit multiplexed address bus
 	output            SDRAM_DQML,  // two byte masks
 	output            SDRAM_DQMH,  // 
@@ -33,7 +33,8 @@ module sdram
 	output            SDRAM_nRAS,  // row address select
 	output            SDRAM_nCAS,  // columns address select
 	output            SDRAM_CKE,   // clock enable
-	//output            SDRAM_CLK,   // clock for chip
+	input             clk_ram,     // FES: SDRAM_CLK is this clock inverted
+	output            SDRAM_CLK,   // clock for chip
 
 	input      [26:0] ch1_addr,    // 25 bit address for 8bit mode. addr[0] = 0 for 16bit mode for correct operations.
 	output reg [31:0] ch1_dout,    // data output to cpu
@@ -93,6 +94,17 @@ reg [13:0] refresh_count = startup_refresh_max - sdram_startup_cycles;
 reg  [2:0] command;
 reg        chip;
 
+// FES: the registered write word and its enable, as upstream's SDRAM_DQ <= 'Z / d.
+reg [15:0] dq_out;
+reg        dq_oe = 1'b0;
+assign SDRAM_DQ = dq_oe ? dq_out : 16'hZZZZ;
+
+// FES: init is the PLL's lock, asynchronous to clk: two registers take it
+// into clk before the controller uses it (fes/port.sdc cuts the path into
+// the first).
+reg [1:0] init_sync = 2'b11;
+always @(posedge clk) init_sync <= {init_sync[0], init};
+
 localparam STATE_STARTUP = 0;
 localparam STATE_WAIT    = 1;
 localparam STATE_RW1     = 2;
@@ -106,6 +118,9 @@ localparam STATE_IDLE_5  = 9;
 localparam STATE_RFSH    = 10;
 
 
+// FES: module level, as Quartus Pro applies a block variable's initial value on every clock.
+reg  [3:0] state = STATE_STARTUP;
+
 always @(posedge clk) begin
 	reg [CAS_LATENCY+BURST_LENGTH:0] data_ready_delay1, data_ready_delay2, data_ready_delay3;
 
@@ -114,7 +129,6 @@ always @(posedge clk) begin
 	reg [31:0] saved_data;
    reg  [3:0] saved_be;
 	reg [15:0] dq_reg;
-	reg  [3:0] state = STATE_STARTUP;
 
 	reg       ch1_rq, ch2_rq, ch3_rq;
 	reg [1:0] ch;
@@ -149,7 +163,7 @@ always @(posedge clk) begin
 	if(data_ready_delay3[0]) ch3_dout[15:08] <= dq_reg[7:0];
 	if(data_ready_delay3[0]) ch3_ready <= 1;
 
-	SDRAM_DQ <= 16'bZ;
+	dq_oe <= 1'b0; // FES
 
 	command <= CMD_NOP;
 	case (state)
@@ -263,7 +277,7 @@ always @(posedge clk) begin
 			SDRAM_A <= cas_addr;
 			if(saved_wr) begin
 				command  <= CMD_WRITE;
-				SDRAM_DQ <= saved_data[15:0];
+				{dq_out, dq_oe} <= {saved_data[15:0], 1'b1}; // FES
 				state <= STATE_RW2;
 			end
 			else begin
@@ -280,7 +294,7 @@ always @(posedge clk) begin
 			SDRAM_A[10]    <= 1;
 			SDRAM_A[0]     <= 1;
 			command        <= CMD_WRITE;
-			SDRAM_DQ       <= saved_data[31:16];
+			{dq_out, dq_oe} <= {saved_data[31:16], 1'b1}; // FES
          SDRAM_A[12:11] <= ~saved_be[3:2];
          if(ch == 0)      ch1_ready <= 1;
 			else if(ch == 1) ch2_ready <= 1;
@@ -289,35 +303,38 @@ always @(posedge clk) begin
 		end
 	endcase
 
-	if (init) begin
+	if (init_sync[1]) begin // FES
 		state <= STATE_STARTUP;
 		refresh_count <= startup_refresh_max - sdram_startup_cycles;
 	end
 end
 
-//altddio_out
-//#(
-//	.extend_oe_disable("OFF"),
-//	.intended_device_family("Cyclone V"),
-//	.invert_output("OFF"),
-//	.lpm_hint("UNUSED"),
-//	.lpm_type("altddio_out"),
-//	.oe_reg("UNREGISTERED"),
-//	.power_up_high("OFF"),
-//	.width(1)
-//)
-//sdramclk_ddr
-//(
-//	.datain_h(1'b0),
-//	.datain_l(1'b1),
-//	.outclock(clk),
-//	.dataout(SDRAM_CLK),
-//	.aclr(1'b0),
-//	.aset(1'b0),
-//	.oe(1'b1),
-//	.outclocken(1'b1),
-//	.sclr(1'b0),
-//	.sset(1'b0)
-//);
+// FES: upstream takes SDRAM_CLK straight from the PLL's phase shifted output;
+// the shell forwards it through this cell, inverted, so that output's phase is
+// moved by half a clock (rtl/pll) and the pin's clock is where upstream has it.
+altddio_out
+#(
+	.extend_oe_disable("OFF"),
+	.intended_device_family("Cyclone V"),
+	.invert_output("OFF"),
+	.lpm_hint("UNUSED"),
+	.lpm_type("altddio_out"),
+	.oe_reg("UNREGISTERED"),
+	.power_up_high("OFF"),
+	.width(1)
+)
+sdramclk_ddr
+(
+	.datain_h(1'b0),
+	.datain_l(1'b1),
+	.outclock(clk_ram),
+	.dataout(SDRAM_CLK),
+	.aclr(1'b0),
+	.aset(1'b0),
+	.oe(1'b1),
+	.outclocken(1'b1),
+	.sclr(1'b0),
+	.sset(1'b0)
+);
 
 endmodule

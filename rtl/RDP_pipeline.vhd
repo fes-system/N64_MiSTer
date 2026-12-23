@@ -5,7 +5,6 @@ use IEEE.numeric_std.all;
 use work.pRDP.all;
 use work.pFunctions.all;
 
-library mem;
 
 entity RDP_pipeline is
    port 
@@ -227,6 +226,8 @@ architecture arch of RDP_pipeline is
    signal tile1               : unsigned(2 downto 0);
    
    signal texture_color       : tcolor3_u9;
+   signal addr_shift_out      : std_logic_vector(25 downto 0); -- FES
+   signal color_shift_out     : std_logic_vector(35 downto 0); -- FES
    signal texture_alpha       : unsigned(7 downto 0);   
    signal texture2_color      : tcolor3_u9;
    signal texture2_alpha      : unsigned(7 downto 0);
@@ -440,16 +441,20 @@ begin
                  
 
    -- shiftregs
-   iShiftreg_addr : entity mem.Shiftreg generic map (USE_BRAM => '1', DEPTH => STAGE_PALETTE + 1, BITS => 26)
-   port map (clk => clk1x, clk_en => pipeIn_trigger, data_in  => std_logic_vector(pipeIn_addr), unsigned(data_out) => addr_PALETTE);
+   iShiftreg_addr : entity work.Shiftreg generic map (USE_BRAM => '1', DEPTH => STAGE_PALETTE + 1, BITS => 26)
+   port map (clk => clk1x, clk_en => pipeIn_trigger, data_in  => std_logic_vector(pipeIn_addr), data_out => addr_shift_out);
    
-   iShiftreg_color : entity mem.Shiftreg generic map (USE_BRAM => '1', DEPTH => STAGE_TEXSELECT + 1, BITS => 36)
+   addr_PALETTE <= unsigned(addr_shift_out);
+   
+   iShiftreg_color : entity work.Shiftreg generic map (USE_BRAM => '1', DEPTH => STAGE_TEXSELECT + 1, BITS => 36)
    port map (clk => clk1x, clk_en => pipeIn_trigger, 
       data_in  => std_logic_vector(corrected_color(3)) & std_logic_vector(corrected_color(2)) & std_logic_vector(corrected_color(1)) & std_logic_vector(corrected_color(0)), 
-      unsigned(data_out(35 downto 27)) => corrected_color_TEXSELECT(3),
-      unsigned(data_out(26 downto 18)) => corrected_color_TEXSELECT(2),
-      unsigned(data_out(17 downto 9))  => corrected_color_TEXSELECT(1),
-      unsigned(data_out( 8 downto 0))  => corrected_color_TEXSELECT(0));
+      data_out => color_shift_out); -- FES: Quartus Pro refuses the converted slices of one port
+   
+   corrected_color_TEXSELECT(3) <= unsigned(color_shift_out(35 downto 27));
+   corrected_color_TEXSELECT(2) <= unsigned(color_shift_out(26 downto 18));
+   corrected_color_TEXSELECT(1) <= unsigned(color_shift_out(17 downto  9));
+   corrected_color_TEXSELECT(0) <= unsigned(color_shift_out( 8 downto  0));
                  
    process (clk1x)
       variable cvgCounter : unsigned(3 downto 0);

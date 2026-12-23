@@ -3,7 +3,6 @@ use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all; 
 use STD.textio.all;
 
-library mem;
 
 entity pif is
    port 
@@ -336,7 +335,8 @@ begin
       addr_width_a  => 4,
       data_width_a  => 32,
       addr_width_b  => 6,
-      data_width_b  => 8
+      data_width_b  => 8,
+      mode          => "tdp_a" -- FES
    )
    port map
    (
@@ -1206,7 +1206,8 @@ begin
       addr_width_a  => 9,
       data_width_a  => 32,
       addr_width_b  => 11,
-      data_width_b  => 8
+      data_width_b  => 8,
+      mode          => "tdp_a" -- FES
    )
    port map
    (

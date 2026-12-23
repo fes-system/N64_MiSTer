@@ -1,0 +1,108 @@
+# N64's reviewed Design Assistant findings inside its own core (ADR 0011).
+# The DE25 package gate admits a port's failed signoff rule only when every
+# row of it matches exactly one basis here or in the shell's table
+# (sources/misteross/boards/de25nano/mister_shell/signoff_bases.py). Patterns
+# are Python regular expressions over the report's cells; <emu> is the core's
+# emu instance. Counts are exact unless a basis names a minimum, and FLP-40006
+# bases carry none (machine_findings.UNCOUNTED). Review a change to this file
+# in the PR that moves the port's pin.
+#
+# The shell runs N64's pll (clk_1x 62.5 MHz, clk_93 93.75 MHz, clk_2x 125 MHz)
+# and pll2 (clk_vid, 48.68/49.66 MHz) as asynchronous clock groups. Each
+# crossing between them that has no single-bit synchroniser is one of the
+# groups below, and the gate stops if any of them changes.
+version = 1
+
+[[basis]]
+rule = "CDC-50001"
+name = "savestate-load"
+count = 30
+match = { 0 = '<emu>n64top\|iVI\|ss_in\[[16]\]\[\d+\](?:~DUPLICATE)?(?:\s+soc_inst\|subsys_periph\|fes_scanout\|fes_scanout\|emu\|n64top\|iVI\|ss_in\[[16]\]\[\d+\](?:~DUPLICATE)?)*(?:\s+\[\+ \d+ more\])?', 1 = '<emu>n64top\|iVI\|iVI_videoout\|ivi_videoout_async\|(?:hpos|vpos|vpos_half)\[\d+\]', 2 = 'soc_inst\|subsys_periph\|fes_scanout\|fes_scanout\|emu\|pll\|fes_mister_core_pll_outclk0', 3 = 'soc_inst\|subsys_periph\|fes_scanout\|fes_scanout\|emu\|pll2\|u_hvio\|fes_mister_core_pll2_hvio_outclk0' }
+qualifier = """A save state's raster position (VI's ss_in words 1 and 6, registered in \
+clk_1x) loads into the video-out's hpos, vpos and vpos_half counters only while its \
+reset is high, and that reset reaches clk_vid through upstream's three-register \
+reset_s2/reset_s1 synchroniser: it rises there two to three clk_vid periods after \
+reset_out_1x rises, and falls as long after it falls. ss_in changes in two places. A \
+reset pulse with ss_reset_1x clears it on the clk_1x edge that raises reset_out_1x, \
+before the video-out sees the reset, and the loader can write words 1 and 6 only after \
+two more DDR reads. The loader writes it at least two clk_1x cycles before its last \
+reset, which lasts nine cycles, and nothing writes it again until the next load or \
+reset. The counters take 12, 9 and 9 bits: 30 rows."""
+
+[[basis]]
+rule = "CDC-50008"
+name = "video-out-settings"
+count = 11
+minimum = 5
+match = { 0 = '<emu>\S+', 1 = '<emu>n64top\|iVI\|iVI_videoout\|ivi_videoout_async\|videoout_settings_s2\.(?:CROPVERTICAL|VI_V_SYNC|VI_H_SYNC_LENGTH|VI_V_VIDEO_START|VI_V_VIDEO_END|VI_HSYNC_WIDTH|VI_VSYNC_WIDTH|CTRL_TYPE|videoSizeY|VI_H_VIDEO_START|VI_H_VIDEO_END)\[\*\]', 2 = 'soc_inst\|subsys_periph\|fes_scanout\|fes_scanout\|emu\|pll\|fes_mister_core_pll_outclk0', 3 = 'soc_inst\|subsys_periph\|fes_scanout\|fes_scanout\|emu\|pll2\|u_hvio\|fes_mister_core_pll2_hvio_outclk0', 4 = '3' }
+qualifier = """VI_videoout_async's settings record crosses from clk_1x to clk_vid \
+through upstream's three-stage per-bit synchroniser. Every multi-bit field of it that \
+fes/port.sdc names (the vertical crop, V sync, H sync length, vertical start and end, \
+the sync widths, the control type, the picture height, horizontal start and end) is \
+bounded there to 10 ns net and data delay and 5 ns skew, under clk_1x's 16 ns, so a \
+field's bits reach the first stage within one capture edge of each other. The fields \
+change on a menu choice or a game's write to a VI register. A sample that lands on \
+such a change can mix old and new bits for one clk_vid cycle, which can misplace one \
+sync or blanking edge of that line; the next cycle is whole. Upstream has the same \
+crossing with its paths cut. Eleven fields are bounded; the first two fits report the \
+same seven."""
+
+[[basis]]
+rule = "CDC-50008"
+name = "video-standard"
+count = 1
+match = { 0 = '<emu>hps_io\|status\[\*\]', 1 = '<emu>region_s1\[\*\]', 2 = 'soc_inst\|subsys_periph\|fes_scanout\|fes_scanout\|emu\|pll\|fes_mister_core_pll_outclk0', 3 = 'fes_machine_pll\|machine_pll_refclk', 4 = '2' }
+qualifier = """The video standard (two menu bits, registered in clk_1x) crosses to the \
+50 MHz block that retunes clk_vid through region_s1 and regiond, two registers, and \
+fes/port.sdc bounds the two bits to 10 ns net and data delay and 5 ns skew. They change \
+only when the user changes the option. If one bit arrives a clock before the other, the \
+block starts its three writes to the PLL for the value in between and reads the \
+standard for the frequency word at least two clocks later, when both bits are there."""
+
+[[basis]]
+rule = "LNT-30010"
+name = "savestate-resets"
+count = 8
+minimum = 2
+match = { 0 = '<emu>n64top\|isavestates\|(?:reset_out_1x|reset_out_93|ss_reset_1x|ss_reset_93)(?:~_Duplicate(?:_\d+)?)?', 1 = '--', 4 = '0' }
+qualifier = """The savestate block's registered resets (reset_out_1x and its clk_93 \
+copy reset_out_93, and the load strobe ss_reset_93) clear the CPU, RSP, RDP and \
+peripherals and gate the enables of the registers that load a saved value under them. \
+Each is one synchronous register; none drives an asynchronous reset. The fitter drives \
+their fanout from duplicates, one row each: five rows in the first fit, four in the \
+second, from the same RTL."""
+
+[[basis]]
+rule = "LNT-30010"
+name = "state-and-strobe-enables"
+count = 12
+minimum = 10
+match = { 0 = '<emu>n64top\|(?:iRDP\|iRDP_raster\|pipeIn_trigger|icpu\|DIVstart|iAI\|vid_tick|iVI\|iVI_videoout\|iVI_outProcess\|state\.fetch[23]|iDDR3Mux\|(?:rdram_granted\[\d+\]|ddr3State\.idle)|iSDRamMux\|state\.(?:idle|romcopy)|iGamepad\|state\.pakwrite_readpif|isavestates\|state\.loadmemory_read|iRSP\|SP_STATUS_halt)(?:~_Duplicate(?:_\d+)?)?', 1 = '--', 4 = '0' }
+qualifier = """State-machine bits and one-clock strobes of the core: the rasteriser's \
+pipeline trigger, the divider's start, the audio step (vid_tick), the video line \
+fetch states, the DDR and SDRAM mux's idle, grant and ROM-copy states, the controller \
+pak's write state, the savestate loader's read state and the RSP's halt flag. Under \
+each, some registers of its block go to a constant and others take a value, which \
+Quartus builds as a synchronous clear on the first and a clock enable on the second. \
+Each is a registered net in its own clock and none drives an asynchronous reset. \
+Eleven rows in the first fit, twelve with vid_tick in the second."""
+
+[[basis]]
+rule = "LNT-30023"
+name = "rdp-memory-idle"
+count = 1
+match = { 0 = '<emu>n64top\|iRDP\|memState\.memidle', 1 = '<emu>n64top\|iRDP\|RSP2RDP_req\|SCLR', 2 = '1', 3 = '<emu>n64top\|iRDP\|error_RDPMEMMUX\|SCLR', 4 = '1' }
+qualifier = """The RDP's memory state machine raises RSP2RDP_req only from its idle \
+state and its error flag only outside it, so Quartus clears the first with the idle \
+bit's inverse and the second with the idle bit: one registered state bit, mapped both \
+ways as a synchronous clear."""
+
+[[basis]]
+rule = "FLP-40006"
+name = "rdp-pipeline-stages"
+match = { 0 = '<emu>n64top\|iRDP\|iRDP_pipeline\|(?:iRDP_FBread\|(?:FBData9_oldZ|FBData9_old|FBcolor)|iRDP_Zbuffer\|new_z_p|stage_FBData9)' }
+qualifier = """Placement advisory: the RDP pipeline carries the framebuffer colour, \
+the old colour and depth words and the new depth beside each pixel for as many stages \
+as the pixel takes, and Quartus notes that their paths have slack to spare. The stage \
+count is the pipeline's, as upstream; removing a stage would change which pixel each \
+word belongs to."""
