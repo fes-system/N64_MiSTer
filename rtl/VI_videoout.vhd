@@ -210,6 +210,11 @@ architecture arch of VI_videoout is
    
    signal gotFirstFrame       : std_logic := '0';
    
+   -- FES: the two settings that upstream builds with logic, registered in clk1x so that a
+   -- register, not a gate that can glitch, feeds each one's synchroniser in clkvid
+   signal settings_isPAL       : std_logic := '0';
+   signal settings_fixedBlanks : std_logic := '1';
+
    -- overlay
    signal overlay_xpos        : unsigned(9 downto 0);
    signal overlay_ypos        : unsigned(8 downto 0);
@@ -241,9 +246,9 @@ begin
 
    videoout_settings.CTRL_TYPE         <= VI_CTRL_TYPE;
    videoout_settings.CTRL_SERRATE      <= VI_CTRL_SERRATE;
-   videoout_settings.isPAL             <= ISPAL;
+   videoout_settings.isPAL             <= settings_isPAL; -- FES: was ISPAL
    videoout_settings.VI_DIRECTFBMODE   <= VI_DIRECTFBMODE and gotFirstFrame;
-   videoout_settings.fixedBlanks       <= FIXEDBLANKS or not gotFirstFrame;
+   videoout_settings.fixedBlanks       <= settings_fixedBlanks; -- FES: was FIXEDBLANKS or not gotFirstFrame
    videoout_settings.CROPVERTICAL      <= CROPVERTICAL;
    videoout_settings.videoSizeY        <= VI_V_VIDEO_END - VI_V_VIDEO_START - to_integer(CROPVERTICAL & "0000");
    videoout_settings.VI_V_SYNC         <= VI_V_SYNC;
@@ -283,6 +288,9 @@ begin
             gotFirstFrame <= '1'; -- Used to activate Fixed Blanks or Direct FB mode
          end if;
          
+         settings_isPAL       <= ISPAL; -- FES
+         settings_fixedBlanks <= FIXEDBLANKS or not gotFirstFrame;
+
       end if;
    end process;
    

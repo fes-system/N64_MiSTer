@@ -21,7 +21,17 @@ under `fes/`; edits to upstream files are marked `FES:` with their reason.
   the board's FPGA-only LPDDR4; see `ddram.toml`.
 - **SDRAM.** The chip's clock is `outclk_3` inverted, upstream's phase; see
   `sdram.toml`.
-
+- **Audio.** The shell takes the core's samples in `clk_1x`. Upstream makes
+  them in `clk_vid`, where a whole sample cannot cross without tearing, so the
+  sample FIFO and DAC timing of `rtl/AI.vhd` run in `clk_1x` and step once for
+  each `clk_vid` edge, which crosses as one bit. The samples and their rate are
+  upstream's.
+- **Error flags.** `rtl/n64top.vhd` keeps each error in a register in the
+  clock that raises it. Upstream uses latches, which Quartus Pro analyses as
+  combinational loops.
+- **Video settings.** `rtl/VI_videoout.vhd` registers the PAL and fixed-blanks
+  settings in `clk_1x` before they cross to `clk_vid`, so a register feeds each
+  synchroniser. `port.sdc` bounds the multi-bit fields that cross with them.
 - **Pads.** FES sends the buttons of a SNES-style pad and no analog stick yet,
   so `Swap Analog<->DPAD` is on by default and `jn` puts Z on Select, C Down on
   X and C Left on Y. C Up and C Right have no pad button.
