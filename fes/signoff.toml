@@ -51,13 +51,17 @@ same seven."""
 rule = "CDC-50008"
 name = "video-standard"
 count = 1
+minimum = 0
 match = { 0 = '<emu>hps_io\|status\[\*\]', 1 = '<emu>region_s1\[\*\]', 2 = 'soc_inst\|subsys_periph\|fes_scanout\|fes_scanout\|emu\|pll\|fes_mister_core_pll_outclk0', 3 = 'fes_machine_pll\|machine_pll_refclk', 4 = '2' }
 qualifier = """The video standard (two menu bits, registered in clk_1x) crosses to the \
 50 MHz block that retunes clk_vid through region_s1 and regiond, two registers, and \
 fes/port.sdc bounds the two bits to 10 ns net and data delay and 5 ns skew. They change \
 only when the user changes the option. If one bit arrives a clock before the other, the \
 block starts its three writes to the PLL for the value in between and reads the \
-standard for the frequency word at least two clocks later, when both bits are there."""
+standard for the frequency word at least two clocks later, when both bits are there. \
+Quartus reports this row in some fits and no crossing into the 50 MHz reference domain \
+in others (the shell's own rows there come and go with it), so a fit may leave it out; \
+fes/port.sdc bounds the two registers either way."""
 
 [[basis]]
 rule = "LNT-30010"
