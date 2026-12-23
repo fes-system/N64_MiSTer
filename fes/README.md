@@ -20,7 +20,11 @@ under `fes/`; edits to upstream files are marked `FES:` with their reason.
 - **RDRAM.** The core waits on every DDRAM read, so its `DDRAM_*` port goes on
   the board's FPGA-only LPDDR4; see `ddram.toml`.
 - **SDRAM.** The chip's clock is `outclk_3` inverted, upstream's phase; see
-  `sdram.toml`.
+  `sdram.toml`. A 32-bit write on channel 1 of `rtl/sdram.sv` is two WRITE
+  commands on consecutive clocks. The first leaves the row open and the second
+  closes it with auto precharge. Upstream asks for auto precharge on both, and
+  the DE25's SDRAM takes no further command for a bank whose auto precharge has
+  started, so it drops the second half of every word.
 - **Audio.** The shell takes the core's samples in `clk_1x`. Upstream makes
   them in `clk_vid`, where a whole sample cannot cross without tearing, so the
   sample FIFO and DAC timing of `rtl/AI.vhd` run in `clk_1x` and step once for

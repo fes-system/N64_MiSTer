@@ -232,7 +232,10 @@ always @(posedge clk) begin
 			end
 			else if(ch1_rq | ch1_req) begin
 				if (~ch1_rnw) begin
-               {cas_addr[12:9],SDRAM_BA,SDRAM_A,cas_addr[8:0]} <= {~ch1_be[1:0], 1'b1, ch1_addr[25:1]};
+               // FES: the first WRITE leaves the row open (A10 low) and the second closes it, as on
+               // channels 2 and 3. Upstream sets A10 on both, and a chip that takes no command for a
+               // bank once a WRITE with auto precharge has started drops the second: the DE25's does.
+               {cas_addr[12:9],SDRAM_BA,SDRAM_A,cas_addr[8:0]} <= {~ch1_be[1:0], 1'b0, ch1_addr[25:1]};
             end else begin
                {cas_addr[12:9],SDRAM_BA,SDRAM_A,cas_addr[8:0]} <= {2'b00, 1'b1, ch1_addr[25:1]};
             end
