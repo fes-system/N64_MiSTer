@@ -9,14 +9,20 @@ set n64_init_sync [get_registers -nowarn "${base}|emu|sdram|init_sync\[0\]"]
 if {[get_collection_size $n64_init_sync] != 1} {error "mister.n64 SDRAM init synchroniser changed"}
 set_false_path -to $n64_init_sync
 
-# The video standard: the CLK_50M block samples region (clk_1x) into regiond,
-# then regiond2, before it drives pll_cfg; a torn sample only restarts the
-# switch, which reads regiond2 four clocks later.
-set n64_regiond [get_registers -nowarn "${base}|emu|*regiond\[*\]"]
-if {[get_collection_size $n64_regiond] < 1 || [get_collection_size $n64_regiond] > 2} {
+# The video standard: the CLK_50M block takes region (clk_1x, a menu option)
+# through region_s1 and regiond before it compares and uses it. CLK_50M is the
+# PLL's own reference, so the path is cut here and its two bits are bounded as
+# the video-out fields below are. A torn sample only restarts the switch, which
+# reads regiond2 at least two clocks later.
+set n64_region [get_registers -nowarn "${base}|emu|region_s1\[*\]"]
+if {[get_collection_size $n64_region] != 2} {
     error "mister.n64 video standard synchroniser changed"
 }
-set_false_path -to $n64_regiond
+set n64_region_launches [get_registers -nowarn "${base}|emu|*"]
+set_false_path -to $n64_region
+set_net_delay -max 10.000 -from $n64_region_launches -to $n64_region
+set_data_delay 10.000 -from $n64_region_launches -to $n64_region
+set_max_skew 5.000 -from $n64_region_launches -to $n64_region
 
 # VI_videoout_async passes its settings record (clk_1x to clk_vid) through a
 # three-stage per-bit synchroniser (videoout_settings_s2), and its report and

@@ -230,6 +230,12 @@ architecture arch of VI_videoout is
    signal overlay_error_data  : std_logic_vector(23 downto 0);
    signal overlay_error_ena   : std_logic;   
    
+   -- FES: the overlay switches come from clk1x and gate pixels drawn on clkvid
+   signal fpscountOn_s1       : std_logic := '0';
+   signal fpscountOn_vid      : std_logic := '0';
+   signal errorEna_s1         : std_logic := '0';
+   signal errorEna_vid        : std_logic := '0';
+
 begin 
 
    error_vi             <= error_outProcess or error_linefetch;
@@ -628,12 +634,23 @@ begin
    fpstext( 7 downto 0) <= resize(fpscountBCD(3 downto 0), 8) + 16#30#;
    fpstext(15 downto 8) <= resize(fpscountBCD(7 downto 4), 8) + 16#30#;
    
+   -- FES: two registers on clkvid for each overlay switch
+   process (clkvid)
+   begin
+      if rising_edge(clkvid) then
+         fpscountOn_s1  <= fpscountOn;
+         fpscountOn_vid <= fpscountOn_s1;
+         errorEna_s1    <= errorEna;
+         errorEna_vid   <= errorEna_s1;
+      end if;
+   end process;
+
    ioverlayFPS : entity work.VI_overlay generic map (2, 4, 16, x"0000FF")
    port map
    (
       clk                    => clkvid,
       ce                     => videoout_out.ce,
-      ena                    => fpscountOn,                    
+      ena                    => fpscountOn_vid, -- FES: was fpscountOn
       i_pixel_out_x          => overlay_x,
       i_pixel_out_y          => overlay_y,
       o_pixel_out_data       => overlay_fps_data,
@@ -654,7 +671,7 @@ begin
    (
       clk                    => clkvid,
       ce                     => videoout_out.ce,
-      ena                    => errorEna,                    
+      ena                    => errorEna_vid, -- FES: was errorEna
       i_pixel_out_x          => overlay_x,
       i_pixel_out_y          => overlay_y,
       o_pixel_out_data       => overlay_error_data,

@@ -32,6 +32,14 @@ under `fes/`; edits to upstream files are marked `FES:` with their reason.
 - **Video settings.** `rtl/VI_videoout.vhd` registers the PAL and fixed-blanks
   settings in `clk_1x` before they cross to `clk_vid`, so a register feeds each
   synchroniser. `port.sdc` bounds the multi-bit fields that cross with them.
+  The FPS and error overlay switches pass through two `clk_vid` registers
+  before they gate overlay pixels.
+- **Video standard.** `N64.sv` samples the region choice in the 50 MHz block
+  that retunes `clk_vid`. It passes through one more register (`region_s1`)
+  before the block compares it, and `port.sdc` bounds its two bits.
+- **Reviewed findings.** `signoff.toml` lists the Design Assistant findings
+  that stay inside the core, each with the reason it is safe; the package gate
+  refuses a build whose findings differ from it.
 - **Pads.** FES sends the buttons of a SNES-style pad and no analog stick yet,
   so `Swap Analog<->DPAD` is on by default and `jn` puts Z on Select, C Down on
   X and C Left on Y. C Up and C Right have no pad button.

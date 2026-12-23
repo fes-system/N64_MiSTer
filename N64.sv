@@ -128,11 +128,14 @@ localparam [31:0] VCLK_DSM_PAL  = 32'd4029432661; // 49.6565300000 MHz
 localparam [31:0] VCLK_DSM_MPAL = 32'd3234530860; // 48.6283216783 MHz
 
 // FES: module level, as Quartus Pro applies a block variable's initial value on every clock.
-reg [1:0] regiond = 0, regiond2 = 0;
+// FES: region comes from clk_1x; region_s1 is a stage before regiond, so the
+// comparison below reads settled bits.
+reg [1:0] region_s1 = 0, regiond = 0, regiond2 = 0;
 reg [2:0] cfg_state = 0;
 always @(posedge CLK_50M) begin : cfg_block
-	regiond  <= region;
-	regiond2 <= regiond;
+	region_s1 <= region;
+	regiond   <= region_s1;
+	regiond2  <= regiond;
 
 	cfg_write <= 0;
 	if(regiond2 != regiond) cfg_state <= 1;
