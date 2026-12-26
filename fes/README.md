@@ -44,9 +44,13 @@ under `fes/`; edits to upstream files are marked `FES:` with their reason.
 - **Reviewed findings.** `signoff.toml` lists the Design Assistant findings
   that stay inside the core, each with the reason it is safe; the package gate
   refuses a build whose findings differ from it.
-- **Pads.** FES sends the buttons of a SNES-style pad and no analog stick yet,
-  so `Swap Analog<->DPAD` is on by default and `jn` puts Z on Select, C Down on
-  X and C Left on Y. C Up and C Right have no pad button.
+- **Pads.** The port declares `fes.gamepad.analog`, so the pad's left stick is
+  the N64 stick (FES shapes it onto the console stick's octagon) and its D-pad
+  the N64 D-pad, as upstream. The `jn` line gives a modern pad the usual
+  layout: A on the bottom button and B on the left one, Z on either trigger or
+  Select, and the C buttons on the right stick, with C Down also on the right
+  button and C Left on the top one. A pad without a stick steers with its
+  D-pad once `Swap Analog<->DPAD` is turned on in the core's settings.
 
 ## User-supplied files
 
