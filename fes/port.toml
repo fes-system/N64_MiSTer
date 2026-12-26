@@ -12,7 +12,10 @@ standing = "experimental"
 upstream_repo = "https://github.com/MiSTer-devel/N64_MiSTer"
 mirror_branch = "main"  # upstream N64_MiSTer has no master branch
 credits = ["Robert Peip (FPGAzumSpass), the original N64 core", "Sorgelig and the MiSTer-devel contributors"]
-interfaces = [{ id = "fes.mister-shell", major = 1, minor = 7 }]  # DDRAM (RDRAM), pll2 (video clock), two SDRAM chips
+interfaces = [
+  { id = "fes.mister-shell", major = 1, minor = 7 },  # DDRAM (RDRAM), pll2 (video clock), two SDRAM chips
+  { id = "fes.gamepad.analog", major = 1, minor = 0 },  # the stick, and the triggers and right stick the jn line names
+]
 
 [media_profile]
 extensions = [".z64", ".n64", ".v64"]
