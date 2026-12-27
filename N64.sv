@@ -206,7 +206,7 @@ parameter CONF_STR = {
    "O[54:52],Pad 2 Type,N64Pad,None,ControllerPak,RumblePak,SNAC,Unavailable,Keyboard,Mouse;",
    "O[57:55],Pad 3 Type,N64Pad,None,ControllerPak,RumblePak,SNAC,Unavailable,Keyboard,Mouse;",
    "O[60:58],Pad 4 Type,N64Pad,None,ControllerPak,RumblePak,SNAC,Unavailable,Keyboard,Mouse;",
-   "O[92],Swap Analog<->DPAD,On,Off;", // FES: on by default, as FES sends no analog stick yet
+   "O[92],Swap Analog<->DPAD,Off,On;",
    "O[86:84],Mouse for P1,Off,Buttons ABZ,Buttons ZAB,Buttons ZBA;",
    "O[62:61],Dual Controller,Off,P1->P2,P1->P3;",
    "O[63],Analog Stick Swap,Off,On;",
@@ -275,7 +275,7 @@ parameter CONF_STR = {
    
 	"R0,Reset;",
    "J1,A,B,Start,L,R,Z,C Up,C Right,C Down,C Left,Softreset;",
-	"jn,A,B,Start,L,R,Select,-,-,X,Y;", // FES: Z and two C buttons on the pad buttons FES has
+	"jn,A,X,Start,L,R,L2/R2/Select,RS Up,RS Right,RS Down/B,RS Left/Y;", // FES: B beside A, Z on the triggers, the C buttons on the right stick
 	"I,",
 	"Load=DPAD Up|Save=Down|Slot=L+R,",
 	"Active Slot 1,",
@@ -806,7 +806,7 @@ n64top
    .PADTYPE2         (status[57:55]),
    .PADTYPE3         (status[60:58]),
    .MOUSETYPE        (status[86:84]),
-   .PADDPADSWAP      (~status[92]), // FES
+   .PADDPADSWAP      (status[92]),
    .rumble           (rumble),
    .pad_A            ({joy4[ 4],joy3[ 4],joy2[ 4],joy[ 4]}),
    .pad_B            ({joy4[ 5],joy3[ 5],joy2[ 5],joy[ 5]}),
