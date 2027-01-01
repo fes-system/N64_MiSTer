@@ -1,3 +1,21 @@
+**This is the [FES](https://github.com/fes-system/fes) version, for the DE25-Nano.** It builds the Nintendo 64 as `mister.n64`, from [MiSTer-devel/N64_MiSTer](https://github.com/MiSTer-devel/N64_MiSTer). The work is on the `fes` branch.
+
+What FES changed:
+
+- The console's RDRAM is in the DE25's FPGA-only LPDDR4, because the core waits on every read.
+- Games reach SDRAM by way of DDR, through the FES shell.
+- The pad's left stick is the N64 stick, and the right stick has the C buttons. A modern pad gets the usual N64 layout.
+- An SDRAM write that lost half of each word on the DE25's chips is fixed.
+- Sound leaves the core in the system clock, so samples can't tear.
+- FES scales the picture itself. MiSTer's scaler, effects and analogue output are not used.
+- You supply the console's boot ROM (PIF) and the games.
+
+Every change, with its reason, is in [fes/README.md](fes/README.md). Games tested on FES are listed at [fes-system.org](https://fes-system.org/cores/).
+
+The rest of this page is upstream's and describes the MiSTer build. Its installation steps and some of its features don't apply to FES.
+
+---
+
 # [Nintendo 64](https://en.wikipedia.org/wiki/Nintendo_64) for [MiSTer Platform](https://github.com/MiSTer-devel/Main_MiSTer/wiki)
 
 ## Hardware Requirements
